@@ -1,0 +1,667 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "smartcomms-api-v1",
+    "description": "SmartComms API. This resource creates a contract document from Smart Communications (SmartComms).\n\nDerived from the Confluence page [SmartComms API - POST /documents](https://mobius-wiki.bt.com/spaces/CCTA/pages/70369168/SmartComms+API+-+POST+documents) (space `CCTA`, version 13).\n\n## Pass-through behaviour\n\nAPIGW is a **complete pass-through for both request and response payloads**. The request body and the success response body are defined by the downstream SmartComms Document Generation API, not by APIGW. Only the failure envelopes are APIGW's own. The authoritative downstream contract is [SmartComms generateDocumentNonMultiPart](https://eu10-sb.smartcommunications.cloud/one/apiViewer/#!api=doc-gen&resource=Job&operation=generateDocumentNonMultiPart).\n\n## The success response is not plain JSON\n\nThe documented 200 body is prefixed with `while(1);` before the JSON object begins:\n\n```\nwhile(1);{ \"envelopes\": [ ... ] }\n```\n\nThis is SmartComms' JSON hijacking guard. Because APIGW passes the response through unchanged, **consumers must strip the `while(1);` prefix before parsing**. A standard JSON parser will fail on the raw body. The `200` schema in this specification describes the object that remains after the prefix is removed.\n\n## Authentication\n\nTwo alternatives are supported, per the source page: **OAuth 2.0 client credentials** (send `Authorization: Bearer <access_token>`) **or** **2-way TLS mutual authentication**. This is why the source page marks the `Authorization` header as conditional rather than mandatory.\n\nMutual TLS has no security scheme type in OpenAPI 3.0.x (`mutualTLS` arrived in 3.1), so it is represented here by the empty security requirement alongside `oAuth2`, and documented in prose.\n\n## Headers handled by the specification structure\n\nThe source page lists `Content-Type`, `Accept` and `Authorization` as header parameters. OpenAPI 3.0 requires that header parameters with those three names be ignored, so they are not declared as parameters here. They are expressed structurally instead: `Content-Type` by the request body media type, `Accept` by the response media type, and `Authorization` by the `oAuth2` security scheme. All three remain mandatory on the wire, and omitting `Content-Type` or `Accept` yields error code 25.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "SmartComms point of contact",
+      "email": "nagendrababu.gajwel@bt.com"
+    },
+    "x-bt-api-name": "SmartComms API",
+    "x-bt-proxy-name": "smartcomms-api-v1",
+    "x-bt-flow-name": "postDocuments",
+    "x-bt-target": "Smart Comm",
+    "x-bt-audience": "Vlocity, ACPQ (APP21936), Marketplace capabilities (APP15584)",
+    "x-bt-data-classification": "private",
+    "x-bt-exposure-layer": "APIGW Cloud",
+    "x-bt-lob": "Enterprise",
+    "x-bt-cached": false,
+    "x-bt-pen-tested": false
+  },
+  "externalDocs": {
+    "description": "Source document: SmartComms API - POST /documents",
+    "url": "https://mobius-wiki.bt.com/spaces/CCTA/pages/70369168/SmartComms+API+-+POST+documents"
+  },
+  "servers": [
+    {
+      "url": "https://{host}/external/v1/smartcomms",
+      "description": "APIGW Cloud exposure layer. Base path is fixed; the host varies by environment.",
+      "variables": {
+        "host": {
+          "default": "api-sandbox.ee.co.uk",
+          "description": "API gateway host. The default is the sandbox host used in the source page's sample requests. Substitute the test or production host for other environments; those were not recorded on the source page."
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "documents",
+      "description": "Document generation through Smart Communications."
+    }
+  ],
+  "security": [
+    {
+      "oAuth2": []
+    },
+    {}
+  ],
+  "paths": {
+    "/documents": {
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Create a contract document",
+        "operationId": "postDocuments",
+        "description": "Generates a document from transaction data using a SmartComms Template Selector.\n\nThe request body is required, even though every individual field within it is optional: omitting the body entirely returns error code 21 (Missing body).\n\nSet `includeDocumentData=true` to receive the generated document inline as Base64 on each channel result. Set it to `false` (or omit it) to receive a retrieval URL instead.\n\nRemember to strip the `while(1);` prefix from the response before parsing.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/APIGWTrackingHeader"
+          },
+          {
+            "$ref": "#/components/parameters/IncludeDocumentData"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Document generation job definition. Passed through to SmartComms unchanged.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/generateDocumentRequest"
+              },
+              "examples": {
+                "Template selector with Base64 XML transaction data": {
+                  "summary": "The sample request from the source page, with the Base64 payload abbreviated",
+                  "value": {
+                    "batchConfigResId": "150800283",
+                    "transactionData": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4...",
+                    "transactionRange": "1"
+                  }
+                },
+                "With configuration properties": {
+                  "summary": "Supplying optional configuration properties and an explicit transaction data type",
+                  "value": {
+                    "projectId": 150800280,
+                    "batchConfigResId": "150800283",
+                    "transactionData": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4...",
+                    "transactionRange": "1",
+                    "transactionDataType": "application/xml",
+                    "properties": [
+                      {
+                        "name": "print.jobsetup",
+                        "value": "FOP_JOB_SETUP"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Document generated.\n\n**The raw body begins with `while(1);` followed by the JSON object described by this schema.** Strip that prefix before parsing. The schema documents the remaining object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/generateDocumentResponse"
+                },
+                "examples": {
+                  "Print channel, document data inline": {
+                    "summary": "Response for includeDocumentData=true, with the Base64 document abbreviated. The real body is prefixed with while(1);",
+                    "value": {
+                      "envelopes": [
+                        {
+                          "masterChannel": {
+                            "channelType": 2,
+                            "channelName": "Print",
+                            "data": "JSFQUy1BZG9iZS0zLjAKJSVDcmVhdG9yOiAoU21hcnQgQ29tbXVuaWNhdGlvbnMp...",
+                            "properties": [
+                              {
+                                "name": "print.jobsetup",
+                                "value": "FOP_JOB_SETUP"
+                              },
+                              {
+                                "name": "print.config.resid",
+                                "value": "150800282"
+                              }
+                            ],
+                            "documentName": "Health Check",
+                            "mimeType": "application/postscript",
+                            "channelId": 2
+                          },
+                          "slaveChannels": []
+                        }
+                      ],
+                      "previewKey": null,
+                      "dataModelValuesLocation": null,
+                      "numberTransactions": 7,
+                      "jobMessages": [],
+                      "exceptions": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "406": {
+            "$ref": "#/components/responses/NotAcceptable"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "oAuth2": {
+        "type": "oauth2",
+        "description": "OAuth 2.0 client credentials grant. Exchange the registered client credentials for an access token and send it as `Authorization: Bearer <access_token>`.\n\nConfirm the token endpoint against your APIGW onboarding pack; it was not recorded on the source page.",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://api-sandbox.ee.co.uk/oauth2/token",
+            "scopes": {}
+          }
+        }
+      }
+    },
+    "parameters": {
+      "APIGWTrackingHeader": {
+        "name": "APIGW-Tracking-Header",
+        "in": "header",
+        "required": true,
+        "description": "Unique reference for this request, used to track the transaction end to end. A UUID is the recommended form.",
+        "schema": {
+          "type": "string",
+          "pattern": "^[\\w.~:@-]{1,255}$",
+          "example": "4b8a7018-3d66-11e8-b467-0ed5f89f718b"
+        }
+      },
+      "IncludeDocumentData": {
+        "name": "includeDocumentData",
+        "in": "query",
+        "required": false,
+        "description": "Controls how generated document data is returned. When `true`, Base64 document data is provided inline on each channel result. When `false`, a URL for retrieving the data is provided on each channel result instead.",
+        "schema": {
+          "type": "boolean",
+          "example": true
+        }
+      }
+    },
+    "schemas": {
+      "cmsResourceId": {
+        "description": "A SmartComms CMS resource identifier. The source page's parameter table types these as Number, while its sample request sends `\"150800283\"` as a string. Both forms are accepted here pending confirmation of which the downstream API requires.",
+        "oneOf": [
+          {
+            "type": "integer",
+            "format": "int64"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "generateDocumentRequest": {
+        "type": "object",
+        "description": "Document generation job. Every field is individually optional, but the body itself must be present.\n\nPassed through to the SmartComms `generateDocumentNonMultiPart` operation unchanged.",
+        "properties": {
+          "projectId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/cmsResourceId"
+              }
+            ],
+            "description": "The CMS project ID used to scope the request execution. If this value is not specified, the job executes in production mode."
+          },
+          "batchConfigResId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/cmsResourceId"
+              }
+            ],
+            "description": "The CMS ID of the Template Selector resource. The Template Selector maps the transaction data to the Template and Data Model."
+          },
+          "batchConfigData": {
+            "type": "string",
+            "format": "byte",
+            "description": "Template Selector data, Base64 encoded. An alternative to referencing a stored selector by `batchConfigResId`."
+          },
+          "transactionData": {
+            "type": "string",
+            "format": "byte",
+            "description": "The transaction (sample) data used to populate the document, Base64 encoded."
+          },
+          "transactionRange": {
+            "type": "string",
+            "description": "When `transactionData` contains more than one transaction, selects which transaction to use to generate the document.",
+            "example": "1"
+          },
+          "transactionDataType": {
+            "type": "string",
+            "description": "The content type of `transactionData`.",
+            "enum": [
+              "application/xml",
+              "application/json"
+            ],
+            "default": "application/xml",
+            "example": "application/xml"
+          },
+          "properties": {
+            "type": "array",
+            "description": "Optional configuration properties as name/value pairs. The permitted names are listed in the downstream SmartComms documentation for `generateDocumentNonMultiPart`.",
+            "items": {
+              "$ref": "#/components/schemas/nameValueProperty"
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "nameValueProperty": {
+        "type": "object",
+        "description": "A configuration property.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The property name.",
+            "example": "print.jobsetup"
+          },
+          "value": {
+            "type": "string",
+            "description": "The property value.",
+            "example": "FOP_JOB_SETUP"
+          }
+        },
+        "additionalProperties": true
+      },
+      "generateDocumentResponse": {
+        "type": "object",
+        "description": "Result of a document generation job.\n\nThis schema describes the JSON object that remains after the `while(1);` prefix is stripped from the raw response body.",
+        "properties": {
+          "envelopes": {
+            "type": "array",
+            "description": "One envelope per generated communication.",
+            "items": {
+              "$ref": "#/components/schemas/envelope"
+            }
+          },
+          "previewKey": {
+            "type": "string",
+            "description": "Key for retrieving a preview of the generated document, when one was produced.",
+            "nullable": true,
+            "example": null
+          },
+          "dataModelValuesLocation": {
+            "type": "string",
+            "description": "Location of the resolved data model values, when requested.",
+            "nullable": true,
+            "example": null
+          },
+          "numberTransactions": {
+            "type": "integer",
+            "description": "Number of transactions found in the supplied transaction data.",
+            "example": 7
+          },
+          "jobMessages": {
+            "type": "array",
+            "description": "Informational and warning messages raised while running the job.",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "exceptions": {
+            "type": "array",
+            "description": "Exceptions raised while running the job. An empty array indicates a clean run.",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "envelope": {
+        "type": "object",
+        "description": "A generated communication, comprising a master channel result and any slave channel results.",
+        "properties": {
+          "masterChannel": {
+            "$ref": "#/components/schemas/channelResult"
+          },
+          "slaveChannels": {
+            "type": "array",
+            "description": "Additional channel results produced alongside the master channel.",
+            "items": {
+              "$ref": "#/components/schemas/channelResult"
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "channelResult": {
+        "type": "object",
+        "description": "The generated output for one delivery channel.\n\nWhen `includeDocumentData=true` the document is returned inline on `data`. When it is `false` a retrieval URL is returned instead; the source page states this but does not name the field, so it is not modelled explicitly and `additionalProperties` is left open.",
+        "properties": {
+          "channelId": {
+            "type": "integer",
+            "description": "Identifier of the channel.",
+            "example": 2
+          },
+          "channelType": {
+            "type": "integer",
+            "description": "Numeric channel type. `2` corresponds to the `Print` channel in the documented sample; the full set of values is defined by SmartComms.",
+            "example": 2
+          },
+          "channelName": {
+            "type": "string",
+            "description": "Human readable channel name.",
+            "example": "Print"
+          },
+          "documentName": {
+            "type": "string",
+            "description": "Name of the generated document.",
+            "example": "Health Check"
+          },
+          "mimeType": {
+            "type": "string",
+            "description": "Media type of the generated document.",
+            "example": "application/postscript"
+          },
+          "data": {
+            "type": "string",
+            "format": "byte",
+            "description": "The generated document, Base64 encoded. Present when `includeDocumentData=true`.",
+            "nullable": true
+          },
+          "properties": {
+            "type": "array",
+            "description": "Channel configuration properties applied during generation.",
+            "items": {
+              "$ref": "#/components/schemas/nameValueProperty"
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "apigwErrorCode": {
+        "description": "An APIGW standard error code. The sample failure response shows this as a number (`50`), while the error table lists values with a leading zero (`01`) that only a string can carry. Both forms are accepted here pending confirmation.",
+        "oneOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "failureResponse": {
+        "type": "object",
+        "description": "APIGW standard failure envelope.\n\nThe source page's sample shows `code` and `reason`, while its error table is expressed as code plus message. All three fields are modelled; `code` is always present, and the service populates `reason` and/or `message` depending on the failure.",
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/apigwErrorCode"
+              }
+            ],
+            "description": "APIGW error code, for example `50` for Access denied."
+          },
+          "message": {
+            "type": "string",
+            "description": "The error message, as listed in the error table on the source page.",
+            "example": "Access denied"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Reason for the failure. This is the field name used in the source page's sample failure response.",
+            "example": "Access denied"
+          }
+        },
+        "additionalProperties": true
+      },
+      "smartCommsErrorResponse": {
+        "type": "object",
+        "description": "Failure raised by SmartComms and passed through by APIGW.\n\nNote: the sample on the source page shows the `msg` value unquoted, which is not valid JSON. It is modelled here as a string on the assumption that the source page has a transcription error.",
+        "properties": {
+          "errorinfo": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "description": "SmartComms error identifier.",
+                "example": 38007
+              },
+              "msg": {
+                "type": "string",
+                "description": "SmartComms error message.",
+                "example": "Generate Document failed in assembly. Reason: Template selector information missing or invalid"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "errorResponse": {
+        "description": "Either an APIGW standard failure envelope or a SmartComms failure passed through from the backend.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/failureResponse"
+          },
+          {
+            "$ref": "#/components/schemas/smartCommsErrorResponse"
+          }
+        ]
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Bad Request\n\n| Code | Message | Notes |\n| ---- | ------- | ----- |\n| 21 | Missing body | The server was expecting a body to be sent within the request. |\n| 22 | Invalid body | The posted body is not well-formed and thus cannot be parsed. |\n| 25 | Missing header: &lt;header&gt; | One of the mandatory headers was not supplied: `APIGW-Tracking-Header`, `Content-Type`, `Accept`. |\n| 26 | Invalid header value: &lt;header&gt; | A header value does not meet the agreed standard. Applies to `APIGW-Tracking-Header`. |\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/failureResponse"
+            },
+            "examples": {
+              "21 Missing body": {
+                "value": {
+                  "code": 21,
+                  "reason": "Missing body"
+                }
+              },
+              "22 Invalid body": {
+                "value": {
+                  "code": 22,
+                  "reason": "Invalid body"
+                }
+              },
+              "25 Missing header": {
+                "value": {
+                  "code": 25,
+                  "reason": "Missing header: APIGW-Tracking-Header"
+                }
+              },
+              "26 Invalid header value": {
+                "value": {
+                  "code": 26,
+                  "reason": "Invalid header value: APIGW-Tracking-Header"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Unauthorized\n\n| Code | Message | Notes |\n| ---- | ------- | ----- |\n| 40 | Missing credentials | The requested service needs credentials, but none were provided. |\n| 41 | Invalid credentials | The requested service needs credentials, but the ones provided were invalid. |\n| 42 | Expired credentials | The requested service needs credentials, and the ones provided were out of date. |\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/failureResponse"
+            },
+            "examples": {
+              "40 Missing credentials": {
+                "value": {
+                  "code": 40,
+                  "reason": "Missing credentials"
+                }
+              },
+              "41 Invalid credentials": {
+                "value": {
+                  "code": 41,
+                  "reason": "Invalid credentials"
+                }
+              },
+              "42 Expired credentials": {
+                "value": {
+                  "code": 42,
+                  "reason": "Expired credentials"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Forbidden\n\n| Code | Message | Notes |\n| ---- | ------- | ----- |\n| 50 | Access denied | The calling application is not authorised to access this endpoint, for example it is not a subscribed service. |\n\nThe source page also records a SmartComms assembly failure surfacing on this status, with `errorinfo.id` 38007 when Template Selector information is missing or invalid.\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            },
+            "examples": {
+              "50 Access denied (APIGW)": {
+                "value": {
+                  "code": 50,
+                  "reason": "Access denied"
+                }
+              },
+              "38007 Template selector invalid (SmartComms)": {
+                "value": {
+                  "errorinfo": {
+                    "id": 38007,
+                    "msg": "Generate Document failed in assembly. Reason: Template selector information missing or invalid"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "MethodNotAllowed": {
+        "description": "Method Not Allowed\n\n| Code | Message | Notes |\n| ---- | ------- | ----- |\n| 61 | Method not allowed | The URI does not support the requested method. |\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/failureResponse"
+            },
+            "examples": {
+              "61 Method not allowed": {
+                "value": {
+                  "code": 61,
+                  "reason": "Method not allowed"
+                }
+              }
+            }
+          }
+        }
+      },
+      "NotAcceptable": {
+        "description": "Not Acceptable\n\n| Code | Message | Notes |\n| ---- | ------- | ----- |\n| 62 | Not acceptable | The `Accept` header passed in the request is not valid. |\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/failureResponse"
+            },
+            "examples": {
+              "62 Not acceptable": {
+                "value": {
+                  "code": 62,
+                  "reason": "Not acceptable"
+                }
+              }
+            }
+          }
+        }
+      },
+      "UnsupportedMediaType": {
+        "description": "Unsupported Media Type\n\n| Code | Message | Notes |\n| ---- | ------- | ----- |\n| 68 | Unsupported Media Type | The content type passed in the request is not supported. |\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/failureResponse"
+            },
+            "examples": {
+              "68 Unsupported Media Type": {
+                "value": {
+                  "code": 68,
+                  "reason": "Unsupported Media Type"
+                }
+              }
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "Too Many Requests\n\n| Code | Message | Notes |\n| ---- | ------- | ----- |\n| 53 | Too many requests | The application has exceeded the rate limit for this service. |\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/failureResponse"
+            },
+            "examples": {
+              "53 Too many requests": {
+                "value": {
+                  "code": 53,
+                  "reason": "Too many requests"
+                }
+              }
+            }
+          }
+        }
+      },
+      "InternalServerError": {
+        "description": "Internal Server Error\n\n| Code | Message | Notes |\n| ---- | ------- | ----- |\n| 01 | Internal Error | An unknown error was encountered in the APIGEE layer, the request URI did not match anything downstream, the backend returned Unsupported Media Type, or invalid JSON was passed to the backend. |\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            },
+            "examples": {
+              "01 Internal Error": {
+                "value": {
+                  "code": "01",
+                  "reason": "Internal Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

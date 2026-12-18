@@ -1,0 +1,40 @@
+# installs and build output
+**/node_modules/
+bb_clj_screens/.next/
+bb_clj_screens/next-env.d.ts
+bb_clj_screens/tsconfig.tsbuildinfo
+
+# local runtime and secrets
+server/data/
+**/.env
+**/.env.*
+!**/.env.example
+*.db
+*.db-shm
+*.db-wal
+
+# tests and reports
+bb_clj_screens/e2e/
+bb_clj_screens/playwright.config.ts
+bb_clj_screens/test-results/
+bb_clj_screens/playwright-report/
+server/tests/
+server/smoke.sh
+
+# captures, one-off scripts, and the unused spec copy
+# (the API loads server/specs/bb, not JV_OpenApiSpec)
+bb_clj_screens/_source/
+bb_clj_screens/scripts/
+bb_clj_screens/JV_OpenApiSpec/
+bb_clj_screens/INVENTORY.md
+bb_clj_screens/AGENTS.md
+bb_clj_screens/QUESTIONS.txt
+bb_clj_screens/dv-marketplace.txt
+bb_clj_screens/data/raw/add-ons.page.json
+bb_clj_screens/data/raw/cart.request.json
+bb_clj_screens/data/raw/cart.response.json
+bb_clj_screens/data/raw/manage-delivery-info.request.json
+bb_clj_screens/data/raw/manage-delivery-info.response.json
+bb_clj_screens/data/raw/order-submission.request.json
+bb_clj_screens/data/raw/order-submission.response.json
+server/scripts/

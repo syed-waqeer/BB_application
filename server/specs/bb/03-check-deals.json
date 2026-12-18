@@ -1,0 +1,110 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Get Address Details API",
+    "description": "Retrieve address/premises details from Vlocity using the Premises Id or External Address Id.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/bt-business/v65/vlocity-accounts/premises/{premisesId}": {
+      "get": {
+        "tags": [
+          "Address"
+        ],
+        "summary": "Get Address Details",
+        "description": "Returns details of a Premises record.",
+        "operationId": "getAddressDetails",
+        "parameters": [
+          {
+            "name": "premisesId",
+            "in": "path",
+            "required": true,
+            "description": "Salesforce Premises Identifier",
+            "schema": {
+              "type": "string"
+            },
+            "example": "07kVd00000Evr5zIAB"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Address details retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddressDetailsResponse"
+                },
+                "example": {
+                  "Id": "07kVd00000Evr5zIAB",
+                  "RecordTypeId": "0123L0000008nyOQAQ",
+                  "vlocity_cmt__StreetAddress__c": "Scotts Lane",
+                  "vlocity_cmt__City__c": "Somerset",
+                  "vlocity_cmt__State__c": "Berkshire",
+                  "vlocity_cmt__Country__c": "United Kingdom",
+                  "vlocity_cmt__PostalCode__c": "TA21 8PL",
+                  "BT_ExternalAddressId__c": "A90000555853",
+                  "vlocity_cmt__PremisesNumber__c": "777354",
+                  "vlocity_cmt__Status__c": "Active"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Premises record not found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AddressDetailsResponse": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "description": "Salesforce Premises Id"
+          },
+          "RecordTypeId": {
+            "type": "string",
+            "description": "Salesforce Record Type Id"
+          },
+          "vlocity_cmt__StreetAddress__c": {
+            "type": "string"
+          },
+          "vlocity_cmt__City__c": {
+            "type": "string"
+          },
+          "vlocity_cmt__State__c": {
+            "type": "string"
+          },
+          "vlocity_cmt__Country__c": {
+            "type": "string"
+          },
+          "vlocity_cmt__PostalCode__c": {
+            "type": "string"
+          },
+          "BT_ExternalAddressId__c": {
+            "type": "string"
+          },
+          "vlocity_cmt__PremisesNumber__c": {
+            "type": "string"
+          },
+          "vlocity_cmt__Status__c": {
+            "type": "string",
+            "example": "Active"
+          }
+        }
+      }
+    }
+  }
+}

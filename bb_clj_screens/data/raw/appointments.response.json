@@ -1,0 +1,296 @@
+{
+  "data": {
+    "searchTimeSlotsV2": {
+      "id": null,
+      "status": null,
+      "searchDate": null,
+      "availableTimeSlot": [
+        {
+          "validFor": {
+            "startDateTime": "2026-11-13T14:00:00Z",
+            "endDateTime": "2026-11-13T16:00:00Z"
+          },
+          "baseType": null,
+          "type": "DVBRES",
+          "slot": "",
+          "attributes": [
+            {
+              "id": null,
+              "name": "slotId",
+              "value": "1"
+            }
+          ]
+        },
+        {
+          "validFor": {
+            "startDateTime": "2026-11-16T09:00:00Z",
+            "endDateTime": "2026-11-16T11:00:00Z"
+          },
+          "baseType": null,
+          "type": "DVBRES",
+          "slot": "",
+          "attributes": [
+            {
+              "id": null,
+              "name": "slotId",
+              "value": "2"
+            }
+          ]
+        },
+        {
+          "validFor": {
+            "startDateTime": "2026-11-16T11:00:00Z",
+            "endDateTime": "2026-11-16T13:00:00Z"
+          },
+          "baseType": null,
+          "type": "DVBRES",
+          "slot": "",
+          "attributes": [
+            {
+              "id": null,
+              "name": "slotId",
+              "value": "3"
+            }
+          ]
+        },
+        {
+          "validFor": {
+            "startDateTime": "2026-11-16T14:00:00Z",
+            "endDateTime": "2026-11-16T16:00:00Z"
+          },
+          "baseType": null,
+          "type": "DVBRES",
+          "slot": "",
+          "attributes": [
+            {
+              "id": null,
+              "name": "slotId",
+              "value": "4"
+            }
+          ]
+        },
+        {
+          "validFor": {
+            "startDateTime": "2026-11-17T09:00:00Z",
+            "endDateTime": "2026-11-17T11:00:00Z"
+          },
+          "baseType": null,
+          "type": "DVBRES",
+          "slot": "",
+          "attributes": [
+            {
+              "id": null,
+              "name": "slotId",
+              "value": "5"
+            }
+          ]
+        },
+        {
+          "validFor": {
+            "startDateTime": "2026-11-17T11:00:00Z",
+            "endDateTime": "2026-11-17T13:00:00Z"
+          },
+          "baseType": null,
+          "type": "DVBRES",
+          "slot": "",
+          "attributes": [
+            {
+              "id": null,
+              "name": "slotId",
+              "value": "6"
+            }
+          ]
+        },
+        {
+          "validFor": {
+            "startDateTime": "2026-11-17T14:00:00Z",
+            "endDateTime": "2026-11-17T16:00:00Z"
+          },
+          "baseType": null,
+          "type": "DVBRES",
+          "slot": "",
+          "attributes": [
+            {
+              "id": null,
+              "name": "slotId",
+              "value": "7"
+            }
+          ]
+        },
+        {
+          "validFor": {
+            "startDateTime": "2026-11-18T09:00:00Z",
+            "endDateTime": "2026-11-18T11:00:00Z"
+          },
+          "baseType": null,
+          "type": "DVBRES",
+          "slot": "",
+          "attributes": [
+            {
+              "id": null,
+              "name": "slotId",
+              "value": "8"
+            }
+          ]
+        },
+        {
+          "validFor": {
+            "startDateTime": "2026-11-18T11:00:00Z",
+            "endDateTime": "2026-11-18T13:00:00Z"
+          },
+          "baseType": null,
+          "type": "DVBRES",
+          "slot": "",
+          "attributes": [
+            {
+              "id": null,
+              "name": "slotId",
+              "value": "9"
+            }
+          ]
+        },
+        {
+          "validFor": {
+            "startDateTime": "2026-11-18T14:00:00Z",
+            "endDateTime": "2026-11-18T16:00:00Z"
+          },
+          "baseType": null,
+          "type": "DVBRES",
+          "slot": "",
+          "attributes": [
+            {
+              "id": null,
+              "name": "slotId",
+              "value": "10"
+            }
+          ]
+        },
+        {
+          "validFor": {
+            "startDateTime": "2026-11-19T09:00:00Z",
+            "endDateTime": "2026-11-19T11:00:00Z"
+          },
+          "baseType": null,
+          "type": "DVBRES",
+          "slot": "",
+          "attributes": [
+            {
+              "id": null,
+              "name": "slotId",
+              "value": "11"
+            }
+          ]
+        },
+        {
+          "validFor": {
+            "startDateTime": "2026-11-19T11:00:00Z",
+            "endDateTime": "2026-11-19T13:00:00Z"
+          },
+          "baseType": null,
+          "type": "DVBRES",
+          "slot": "",
+          "attributes": [
+            {
+              "id": null,
+              "name": "slotId",
+              "value": "12"
+            }
+          ]
+        },
+        {
+          "validFor": {
+            "startDateTime": "2026-11-19T14:00:00Z",
+            "endDateTime": "2026-11-19T16:00:00Z"
+          },
+          "baseType": null,
+          "type": "DVBRES",
+          "slot": "",
+          "attributes": [
+            {
+              "id": null,
+              "name": "slotId",
+              "value": "13"
+            }
+          ]
+        },
+        {
+          "validFor": {
+            "startDateTime": "2026-11-20T09:00:00Z",
+            "endDateTime": "2026-11-20T11:00:00Z"
+          },
+          "baseType": null,
+          "type": "DVBRES",
+          "slot": "",
+          "attributes": [
+            {
+              "id": null,
+              "name": "slotId",
+              "value": "14"
+            }
+          ]
+        },
+        {
+          "validFor": {
+            "startDateTime": "2026-11-20T11:00:00Z",
+            "endDateTime": "2026-11-20T13:00:00Z"
+          },
+          "baseType": null,
+          "type": "DVBRES",
+          "slot": "",
+          "attributes": [
+            {
+              "id": null,
+              "name": "slotId",
+              "value": "15"
+            }
+          ]
+        },
+        {
+          "validFor": {
+            "startDateTime": "2026-11-20T14:00:00Z",
+            "endDateTime": "2026-11-20T16:00:00Z"
+          },
+          "baseType": null,
+          "type": "DVBRES",
+          "slot": "",
+          "attributes": [
+            {
+              "id": null,
+              "name": "slotId",
+              "value": "16"
+            }
+          ]
+        },
+        {
+          "validFor": {
+            "startDateTime": "2026-11-23T09:00:00Z",
+            "endDateTime": "2026-11-23T11:00:00Z"
+          },
+          "baseType": null,
+          "type": "DVBRES",
+          "slot": "",
+          "attributes": [
+            {
+              "id": null,
+              "name": "slotId",
+              "value": "17"
+            }
+          ]
+        }
+      ],
+      "relatedEntity": null,
+      "attributes": [
+        {
+          "id": null,
+          "name": "workOrderNumber",
+          "value": "WO-00345866"
+        },
+        {
+          "id": null,
+          "name": "saReference",
+          "value": "SA-368080"
+        }
+      ]
+    }
+  }
+}

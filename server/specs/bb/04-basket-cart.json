@@ -1,0 +1,1269 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "DC API - Basket & Cart",
+    "description": "Digital Commerce (DC) Basket & Cart API exposed by Vlocity CPQ as Salesforce Apex REST.\n\nThis specification was derived from the Confluence page [DC API - Basket & Cart](https://mobius-wiki.bt.com/spaces/CPQ/pages/1327097030/DC+API+-+Basket+Cart) (space `CPQ`, version 4).\n\n## Journey\n\nThe operations are designed to be called in sequence:\n\n1. **Create Basket** - `POST /v3/catalogs/{catalogCode}/basket` with `basketAction: AddWithNoConfig` and the root offer code. Returns a `cartContextKey`.\n2. **Get Basket Details** - `GET /v3/catalogs/{catalogCode}/basket/{cartContextKey}`. The response carries an `actions` block per line item, which supplies the exact `link` and `params` needed for the next call.\n3. **Update Basket (configure item attributes)** - `POST /v3/catalogs/{catalogCode}/basket/{cartContextKey}` with `basketAction: updateBasket`, to change quantity and attribute values such as Minimum Term.\n4. **Add Child Product to Basket** - the same `POST` path with `basketAction: addWithNoConfig` plus `parentLineItemKey` and `parentHierarchyPath`, to attach a child offer such as Managed Install or Complete Wifi Plus.\n5. **Create Cart from Basket Key** - `POST /v3/carts` with the `cartContextKey`, `catalogCode` and `accountId`. Returns `orderId` and `orderNumber`.\n\nAfter step 5, open Vlocity and validate that the order is configured as expected.\n\n## Important behaviour\n\n**A new `cartContextKey` is returned after every basket mutation.** Steps 3 and 4 invalidate the previous key, so the caller must capture `cartContextKey` from each response and use it on the following request. The Postman collection on the source page does this with a test script that writes `cartContextKey` back to a collection variable.\n\nThe `actions` block in a basket response is the intended driver for subsequent calls: rather than hand-building keys, read `actions.updateBasketAction.rest` or `actions.addChildBasketAction.rest` for the respective product and reuse its `link` and `params`.\n\n## Response envelope\n\nAll responses carry `errorCode` and `error` fields. These are status indicators rather than error-only fields: a successful Create Cart returns `\"errorCode\": \"INVOKE-200\"` and `\"error\": \"OK\"`. Treat the HTTP status as authoritative and `errorCode` as supplementary detail.\n\n## Schema completeness\n\nBasket responses are very large Vlocity catalog documents (the sample payloads attached to the source page range from 2.3 MB to 5 MB). The schemas here model the fields that the source page documents and relies on, and set `additionalProperties: true` on the open-ended Vlocity structures rather than pretending to enumerate every field.",
+    "version": "3.0.0",
+    "contact": {
+      "name": "Strategic Products and Sales Tools (CPQ space)"
+    }
+  },
+  "externalDocs": {
+    "description": "Source document: DC API - Basket & Cart",
+    "url": "https://mobius-wiki.bt.com/spaces/CPQ/pages/1327097030/DC+API+-+Basket+Cart"
+  },
+  "servers": [
+    {
+      "url": "https://{salesforceHost}/services/apexrest/vlocity_cmt",
+      "description": "Vlocity CPQ Digital Commerce endpoints, exposed as Salesforce Apex REST",
+      "variables": {
+        "salesforceHost": {
+          "default": "btgsdigico--test.sandbox.my.salesforce.com",
+          "description": "Salesforce org host. The default is the BT GS Digi CO test sandbox documented on the source page; substitute your own org host for other environments."
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "basket",
+      "description": "Build and configure a basket against a catalog before it becomes an order."
+    },
+    {
+      "name": "cart",
+      "description": "Convert a configured basket into a Vlocity cart / order."
+    }
+  ],
+  "security": [
+    {
+      "oAuth2": [
+        "api"
+      ]
+    }
+  ],
+  "paths": {
+    "/v3/catalogs/{catalogCode}/basket": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/CatalogCode"
+        }
+      ],
+      "post": {
+        "tags": [
+          "basket"
+        ],
+        "summary": "Create basket",
+        "description": "Creates a basket in the given catalog and adds the supplied root offer without running configuration rules (`AddWithNoConfig`).\n\nCapture `cartContextKey` from the response: every subsequent basket call needs it.",
+        "operationId": "createBasket",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/createBasketRequest"
+              },
+              "example": {
+                "basketAction": "AddWithNoConfig",
+                "offer": "V0002360"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/BasketResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/v3/catalogs/{catalogCode}/basket/{cartContextKey}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/CatalogCode"
+        },
+        {
+          "$ref": "#/components/parameters/CartContextKey"
+        }
+      ],
+      "get": {
+        "tags": [
+          "basket"
+        ],
+        "summary": "Get basket details",
+        "description": "Returns the full basket document for the given context key.\n\nThis is the call you use to discover what to send next. For each product in the basket the response exposes an `actions` block:\n\n- `actions.updateBasketAction.rest` gives the `link` and `params` (`bundleContextKey`, `lineItemKey`, `basketAction`) for configuring that line item.\n- `actions.addChildBasketAction.rest` gives the `link` and `params` (`parentLineItemKey`, `parentHierarchyPath`, `offer`, `basketAction`, `bundleContextKey`) for attaching a child offer.\n\nTo change an attribute, navigate `attributeCategories` > `records` > `productAttributes` (for example the category named `Generic Information`) > `records` > the attribute with the wanted `label` (for example `Minimum Term`), then send back a minimal payload with `userValues` set.",
+        "operationId": "getBasketDetails",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ContextKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/BasketResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "basket"
+        ],
+        "summary": "Update basket (configure item attributes or add a child product)",
+        "description": "Mutates an existing basket. The source page describes two distinct uses of this single endpoint, selected by `basketAction`:\n\n**`updateBasket`** - configure an existing line item: change `Quantity` and set attribute values through `attributeCategories`. Send only the categories and attributes you are changing, with `userValues` carrying the new value (for example `\"36\"` for a 36 month Minimum Term).\n\n**`addWithNoConfig`** - attach a child offer to a line item, supplying `parentLineItemKey`, `parentHierarchyPath` and the child `offer` code (for example `N0001093` for Managed Install, or `V0002825` for Complete Wifi Plus).\n\nBoth variants take `bundleContextKey`. Source the keys from the `actions` block of a Get Basket Details response rather than constructing them.\n\n**The response returns a new `cartContextKey`.** The key used in this request is spent; use the new one for the next call.",
+        "operationId": "updateBasket",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ContextKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/updateBasketRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/addChildBasketRequest"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "basketAction",
+                  "mapping": {
+                    "updateBasket": "#/components/schemas/updateBasketRequest",
+                    "addWithNoConfig": "#/components/schemas/addChildBasketRequest"
+                  }
+                }
+              },
+              "examples": {
+                "Configure item attributes (quantity 2, Minimum Term 36 months)": {
+                  "summary": "updateBasket - set Quantity to 2 and Minimum Term to 36 months on the BB Full Fibre offer",
+                  "value": {
+                    "basketAction": "updateBasket",
+                    "bundleContextKey": "35532192d3a75a5e9399791e317eeeed",
+                    "lineItemKey": "35532192d3a75a5e9399791e317eeeed",
+                    "Quantity": "2",
+                    "attributeCategories": {
+                      "totalSize": 1,
+                      "records": [
+                        {
+                          "displaySequence": 500,
+                          "Code__c": "ACAT_Generic_Attributes",
+                          "Name": "Generic Information",
+                          "id": "a0W3L000001gc0lUAA",
+                          "productAttributes": {
+                            "totalSize": 1,
+                            "records": [
+                              {
+                                "code": "ATT_RT_ContractTerm_ModSol",
+                                "multiselect": false,
+                                "dataType": "text",
+                                "inputType": "dropdown",
+                                "cacheable": true,
+                                "required": true,
+                                "readonly": false,
+                                "disabled": false,
+                                "filterable": false,
+                                "attributeId": "a0X3L000000zdvZUAQ",
+                                "label": "Minimum Term",
+                                "displaySequence": 40,
+                                "hasRules": false,
+                                "hidden": false,
+                                "cloneable": true,
+                                "isNotTranslatable": false,
+                                "values": [
+                                  {
+                                    "id": "bb4c3edb-a33c-5ff6-cb66-928c5d69e418",
+                                    "name": "bb4c3edb-a33c-5ff6-cb66-928c5d69e418",
+                                    "label": "12 Months",
+                                    "readonly": false,
+                                    "disabled": false,
+                                    "value": "12",
+                                    "defaultSelected": false,
+                                    "displaySequence": 10
+                                  },
+                                  {
+                                    "id": "84e9681f-518f-802a-0d69-698a39411f39",
+                                    "name": "84e9681f-518f-802a-0d69-698a39411f39",
+                                    "label": "24 Months",
+                                    "readonly": false,
+                                    "disabled": false,
+                                    "value": "24",
+                                    "defaultSelected": true,
+                                    "displaySequence": 20
+                                  },
+                                  {
+                                    "id": "78a2ba6c-3a49-b2e8-aea7-fd34be8b9cd4",
+                                    "name": "78a2ba6c-3a49-b2e8-aea7-fd34be8b9cd4",
+                                    "label": "36 Months",
+                                    "readonly": false,
+                                    "disabled": false,
+                                    "value": "36",
+                                    "defaultSelected": false,
+                                    "displaySequence": 30
+                                  },
+                                  {
+                                    "id": "7c4653fd-a55f-1936-6111-39be516efcba",
+                                    "name": "7c4653fd-a55f-1936-6111-39be516efcba",
+                                    "label": "60 Months",
+                                    "readonly": false,
+                                    "disabled": false,
+                                    "value": "60",
+                                    "defaultSelected": false,
+                                    "displaySequence": 40
+                                  }
+                                ],
+                                "userValues": "36"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                "Add child product - Managed Install": {
+                  "summary": "addWithNoConfig - attach Managed Install (N0001093) to a parent line item",
+                  "value": {
+                    "parentLineItemKey": "9a5eb3ad7a3ec9559f282cef2b4e944c",
+                    "parentHierarchyPath": "01t3L000005vUihQAE<01t3L000004UdZSQA0<01t3L000004UdYRQA0",
+                    "offer": "N0001093",
+                    "basketAction": "addWithNoConfig",
+                    "bundleContextKey": "1c5a9ccc2f26ff870debace088a0ada8",
+                    "multiTransactionKey": "51c560940e7d9fb72676e5b2ba216e17"
+                  }
+                },
+                "Add child product - Complete Wifi Plus": {
+                  "summary": "addWithNoConfig - attach Complete Wifi Plus (V0002825) one level shallower in the hierarchy",
+                  "value": {
+                    "parentLineItemKey": "9a5eb3ad7a3ec9559f282cef2b4e944c",
+                    "parentHierarchyPath": "01t3L000005vUihQAE<01t3L000004UdZSQA0",
+                    "offer": "V0002825",
+                    "basketAction": "addWithNoConfig",
+                    "bundleContextKey": "1c5a9ccc2f26ff870debace088a0ada8"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/BasketResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/v3/carts": {
+      "post": {
+        "tags": [
+          "cart"
+        ],
+        "summary": "Create cart from basket key",
+        "description": "Converts a configured basket into a Vlocity cart / order for the given account.\n\nOn success the response carries `orderId` and `orderNumber`, plus an `actions.cartItems.rest.link` pointing at the cart items resource. A successful call is reported as `\"errorCode\": \"INVOKE-200\"` with `\"error\": \"OK\"`.\n\nAfter this call, open Vlocity and validate that the order is configured as expected.",
+        "operationId": "createCartFromBasketKey",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/createCartRequest"
+              },
+              "example": {
+                "cartContextKey": "333ce5ecd7c3d039dd5897dacc20986f",
+                "catalogCode": "CTLG_SME_Digital_BroadbandOnly",
+                "accountId": "001Vd00000OPBx5IAH"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cart created. The order exists in Vlocity and can be validated there.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/createCartResponse"
+                },
+                "examples": {
+                  "Cart created": {
+                    "value": {
+                      "actions": {
+                        "cartItems": {
+                          "rest": {
+                            "params": {},
+                            "method": "GET",
+                            "link": "/services/apexrest/vlocity_cmt/v2/cpq/carts/801Vd00000TPokOIAT/items"
+                          },
+                          "remote": {
+                            "params": {}
+                          },
+                          "client": {
+                            "records": [],
+                            "params": {}
+                          }
+                        }
+                      },
+                      "orderNumber": "00586540",
+                      "orderId": "801Vd00000TPokOIAT",
+                      "errorCode": "INVOKE-200",
+                      "error": "OK"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "oAuth2": {
+        "type": "oauth2",
+        "description": "Salesforce OAuth 2.0. Obtain an access token from the org's OAuth endpoints and send it as `Authorization: Bearer <access_token>`.\n\nThe flow URLs below target the test sandbox documented on the source page. Point them at your own org host for other environments. If your integration uses the JWT bearer flow, note that it has no OpenAPI 3.0 representation; the client credentials flow is declared here as the closest server-to-server equivalent.",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://btgsdigico--test.sandbox.my.salesforce.com/services/oauth2/token",
+            "scopes": {
+              "api": "Access and manage your data via the API"
+            }
+          },
+          "authorizationCode": {
+            "authorizationUrl": "https://btgsdigico--test.sandbox.my.salesforce.com/services/oauth2/authorize",
+            "tokenUrl": "https://btgsdigico--test.sandbox.my.salesforce.com/services/oauth2/token",
+            "scopes": {
+              "api": "Access and manage your data via the API",
+              "refresh_token": "Obtain a refresh token to maintain access"
+            }
+          }
+        }
+      }
+    },
+    "parameters": {
+      "CatalogCode": {
+        "name": "catalogCode",
+        "in": "path",
+        "required": true,
+        "description": "Digital Commerce catalog code.",
+        "schema": {
+          "type": "string",
+          "example": "CTLG_SME_Digital_BroadbandOnly"
+        }
+      },
+      "CartContextKey": {
+        "name": "cartContextKey",
+        "in": "path",
+        "required": true,
+        "description": "Opaque basket context key returned by the preceding basket call. A new value is issued on every basket mutation, so always use the most recent one.",
+        "schema": {
+          "type": "string",
+          "example": "333ce5ecd7c3d039dd5897dacc20986f"
+        }
+      },
+      "ContextKey": {
+        "name": "contextKey",
+        "in": "query",
+        "required": false,
+        "description": "Catalog context key. Present in the `link` values returned inside a basket `actions` block; pass it through unchanged when the action supplies it.",
+        "schema": {
+          "type": "string",
+          "example": "b980a6d194cb0c411c23a3173e48f2e7"
+        }
+      }
+    },
+    "schemas": {
+      "createBasketRequest": {
+        "type": "object",
+        "description": "Create a basket and add a root offer without running configuration rules.",
+        "required": [
+          "basketAction",
+          "offer"
+        ],
+        "properties": {
+          "basketAction": {
+            "type": "string",
+            "description": "Basket operation to perform.",
+            "enum": [
+              "AddWithNoConfig"
+            ],
+            "example": "AddWithNoConfig"
+          },
+          "offer": {
+            "type": "string",
+            "description": "Offer code of the root product to add.",
+            "example": "V0002360"
+          }
+        }
+      },
+      "updateBasketRequest": {
+        "type": "object",
+        "description": "Reconfigure an existing basket line item. Send only the attribute categories and attributes being changed.",
+        "required": [
+          "basketAction",
+          "bundleContextKey",
+          "lineItemKey"
+        ],
+        "properties": {
+          "basketAction": {
+            "type": "string",
+            "description": "Basket operation to perform.",
+            "enum": [
+              "updateBasket"
+            ],
+            "example": "updateBasket"
+          },
+          "bundleContextKey": {
+            "type": "string",
+            "description": "Bundle context key of the line item, taken from `actions.updateBasketAction.rest.params`.",
+            "example": "35532192d3a75a5e9399791e317eeeed"
+          },
+          "lineItemKey": {
+            "type": "string",
+            "description": "Key of the line item being configured, taken from `actions.updateBasketAction.rest.params`.",
+            "example": "35532192d3a75a5e9399791e317eeeed"
+          },
+          "Quantity": {
+            "type": "string",
+            "description": "Requested quantity for the line item. Sent as a string in the documented payload, not a number.",
+            "example": "2"
+          },
+          "multiTransactionKey": {
+            "type": "string",
+            "description": "Optional key used to group several basket mutations into one logical transaction."
+          },
+          "attributeCategories": {
+            "$ref": "#/components/schemas/attributeCategories"
+          }
+        }
+      },
+      "addChildBasketRequest": {
+        "type": "object",
+        "description": "Attach a child offer beneath an existing basket line item.",
+        "required": [
+          "basketAction",
+          "offer",
+          "parentLineItemKey",
+          "parentHierarchyPath",
+          "bundleContextKey"
+        ],
+        "properties": {
+          "basketAction": {
+            "type": "string",
+            "description": "Basket operation to perform.",
+            "enum": [
+              "addWithNoConfig"
+            ],
+            "example": "addWithNoConfig"
+          },
+          "offer": {
+            "type": "string",
+            "description": "Offer code of the child product to add, for example `N0001093` (Managed Install) or `V0002825` (Complete Wifi Plus).",
+            "example": "N0001093"
+          },
+          "parentLineItemKey": {
+            "type": "string",
+            "description": "Line item key of the parent the child attaches to, taken from `actions.addChildBasketAction.rest.params`.",
+            "example": "9a5eb3ad7a3ec9559f282cef2b4e944c"
+          },
+          "parentHierarchyPath": {
+            "type": "string",
+            "description": "`<`-delimited chain of Salesforce product ids describing the parent's position in the product hierarchy. The depth of this path determines where the child is attached, so copy it verbatim from the corresponding action.",
+            "example": "01t3L000005vUihQAE<01t3L000004UdZSQA0<01t3L000004UdYRQA0"
+          },
+          "bundleContextKey": {
+            "type": "string",
+            "description": "Bundle context key, taken from `actions.addChildBasketAction.rest.params`.",
+            "example": "1c5a9ccc2f26ff870debace088a0ada8"
+          },
+          "multiTransactionKey": {
+            "type": "string",
+            "description": "Optional key used to group several basket mutations into one logical transaction.",
+            "example": "51c560940e7d9fb72676e5b2ba216e17"
+          }
+        }
+      },
+      "createCartRequest": {
+        "type": "object",
+        "description": "Convert a configured basket into a cart / order.",
+        "required": [
+          "cartContextKey",
+          "catalogCode",
+          "accountId"
+        ],
+        "properties": {
+          "cartContextKey": {
+            "type": "string",
+            "description": "Context key of the fully configured basket.",
+            "example": "333ce5ecd7c3d039dd5897dacc20986f"
+          },
+          "catalogCode": {
+            "type": "string",
+            "description": "Catalog the basket was built against.",
+            "example": "CTLG_SME_Digital_BroadbandOnly"
+          },
+          "accountId": {
+            "type": "string",
+            "description": "Salesforce account id the order is raised for.",
+            "example": "001Vd00000OPBx5IAH"
+          }
+        }
+      },
+      "attributeCategories": {
+        "type": "object",
+        "description": "Grouped product attributes. Vlocity returns every category; on an update you send back only what you are changing.",
+        "properties": {
+          "totalSize": {
+            "type": "integer",
+            "description": "Number of entries in `records`.",
+            "example": 1
+          },
+          "records": {
+            "type": "array",
+            "description": "Attribute categories.",
+            "items": {
+              "$ref": "#/components/schemas/attributeCategory"
+            }
+          }
+        }
+      },
+      "attributeCategory": {
+        "type": "object",
+        "description": "A named grouping of product attributes, for example `Generic Information`.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Salesforce id of the attribute category.",
+            "example": "a0W3L000001gc0lUAA"
+          },
+          "Name": {
+            "type": "string",
+            "description": "Display name of the category.",
+            "example": "Generic Information"
+          },
+          "Code__c": {
+            "type": "string",
+            "description": "Category code.",
+            "example": "ACAT_Generic_Attributes"
+          },
+          "displaySequence": {
+            "type": "integer",
+            "description": "Ordering hint for display.",
+            "example": 500
+          },
+          "productAttributes": {
+            "type": "object",
+            "description": "Attributes belonging to this category.",
+            "properties": {
+              "totalSize": {
+                "type": "integer",
+                "example": 1
+              },
+              "records": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/productAttribute"
+                }
+              }
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "productAttribute": {
+        "type": "object",
+        "description": "A single configurable product attribute. To change it, set `userValues` to the `value` of the wanted entry in `values`.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Attribute code.",
+            "example": "ATT_RT_ContractTerm_ModSol"
+          },
+          "attributeId": {
+            "type": "string",
+            "description": "Salesforce id of the attribute.",
+            "example": "a0X3L000000zdvZUAQ"
+          },
+          "label": {
+            "type": "string",
+            "description": "Display label, for example `Minimum Term`.",
+            "example": "Minimum Term"
+          },
+          "dataType": {
+            "type": "string",
+            "description": "Underlying data type.",
+            "example": "text"
+          },
+          "inputType": {
+            "type": "string",
+            "description": "How the attribute is rendered.",
+            "example": "dropdown"
+          },
+          "multiselect": {
+            "type": "boolean",
+            "description": "Whether more than one value may be selected.",
+            "example": false
+          },
+          "cacheable": {
+            "type": "boolean",
+            "example": true
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Whether a value must be supplied.",
+            "example": true
+          },
+          "readonly": {
+            "type": "boolean",
+            "example": false
+          },
+          "disabled": {
+            "type": "boolean",
+            "example": false
+          },
+          "filterable": {
+            "type": "boolean",
+            "example": false
+          },
+          "hasRules": {
+            "type": "boolean",
+            "example": false
+          },
+          "hidden": {
+            "type": "boolean",
+            "example": false
+          },
+          "cloneable": {
+            "type": "boolean",
+            "example": true
+          },
+          "isNotTranslatable": {
+            "type": "boolean",
+            "example": false
+          },
+          "displaySequence": {
+            "type": "integer",
+            "example": 40
+          },
+          "values": {
+            "type": "array",
+            "description": "Permitted values for this attribute.",
+            "items": {
+              "$ref": "#/components/schemas/productAttributeValue"
+            }
+          },
+          "userValues": {
+            "description": "The selected value or values. A single value for a normal attribute, an array when `multiselect` is true. Set this to the `value` of the chosen entry in `values`, for example `\"36\"` to select 36 Months.",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "example": "36"
+          }
+        },
+        "additionalProperties": true
+      },
+      "productAttributeValue": {
+        "type": "object",
+        "description": "One permitted value of a product attribute.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "78a2ba6c-3a49-b2e8-aea7-fd34be8b9cd4"
+          },
+          "name": {
+            "type": "string",
+            "description": "Usually identical to `id`.",
+            "example": "78a2ba6c-3a49-b2e8-aea7-fd34be8b9cd4"
+          },
+          "label": {
+            "type": "string",
+            "description": "Human readable label.",
+            "example": "36 Months"
+          },
+          "value": {
+            "type": "string",
+            "description": "The value to send in `userValues`.",
+            "example": "36"
+          },
+          "defaultSelected": {
+            "type": "boolean",
+            "description": "Whether this value is selected by default.",
+            "example": false
+          },
+          "readonly": {
+            "type": "boolean",
+            "example": false
+          },
+          "disabled": {
+            "type": "boolean",
+            "example": false
+          },
+          "displaySequence": {
+            "type": "integer",
+            "example": 30
+          }
+        },
+        "additionalProperties": true
+      },
+      "restAction": {
+        "type": "object",
+        "description": "A ready-made call the client should make next. Reuse `link` and `params` verbatim instead of building keys by hand.",
+        "properties": {
+          "method": {
+            "type": "string",
+            "description": "Either an HTTP verb or a named Vlocity basket action.",
+            "example": "updateBasketAction"
+          },
+          "link": {
+            "type": "string",
+            "description": "Relative path to call, already including any required `contextKey` query parameter.",
+            "example": "/v3/catalogs/CTLG_SME_Digital_BroadbandOnly/basket/333ce5ecd7c3d039dd5897dacc20986f?contextKey=b980a6d194cb0c411c23a3173e48f2e7"
+          },
+          "params": {
+            "type": "object",
+            "description": "Parameters to carry into the request body. The exact set depends on the action: `updateBasketAction` supplies `bundleContextKey`, `lineItemKey` and `basketAction`; `addChildBasketAction` additionally supplies `parentLineItemKey`, `parentHierarchyPath` and `offer`.",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "action": {
+        "type": "object",
+        "description": "A single entry in an `actions` block, offering REST, remote and client-side variants of the same operation.",
+        "properties": {
+          "rest": {
+            "$ref": "#/components/schemas/restAction"
+          },
+          "remote": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "client": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "actions": {
+        "type": "object",
+        "description": "Operations available on the enclosing object. Keys vary by context; the ones this journey uses are `updateBasketAction`, `addChildBasketAction` and `cartItems`.",
+        "properties": {
+          "updateBasketAction": {
+            "$ref": "#/components/schemas/action"
+          },
+          "addChildBasketAction": {
+            "$ref": "#/components/schemas/action"
+          },
+          "cartItems": {
+            "$ref": "#/components/schemas/action"
+          }
+        },
+        "additionalProperties": {
+          "$ref": "#/components/schemas/action"
+        }
+      },
+      "basketResponse": {
+        "type": "object",
+        "description": "Basket document returned by every basket operation.\n\nThis is a large, loosely typed Vlocity catalog payload; the modelled properties are those the documented journey depends on. Full samples are attached to the source Confluence page as `Create_Basket.json`, `Get_Basket.json` and `Add_Child_Product_to_Basket (Managed Install).json`.",
+        "properties": {
+          "cartContextKey": {
+            "type": "string",
+            "description": "Context key identifying the basket **after** this operation. Capture it and use it on the next call: basket mutations issue a new key and retire the old one.",
+            "example": "333ce5ecd7c3d039dd5897dacc20986f"
+          },
+          "contextKey": {
+            "type": "string",
+            "description": "Catalog context key.",
+            "example": "b980a6d194cb0c411c23a3173e48f2e7"
+          },
+          "actions": {
+            "$ref": "#/components/schemas/actions"
+          },
+          "totalSize": {
+            "type": "integer",
+            "description": "Number of entries in `records`."
+          },
+          "records": {
+            "type": "array",
+            "description": "Basket line items, each carrying its own `actions` block and `attributeCategories`.",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "messages": {
+            "type": "array",
+            "description": "Informational, warning and validation messages raised while evaluating the basket.",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "errorCode": {
+            "type": "string",
+            "description": "Vlocity status code. Success is reported as `INVOKE-200`.",
+            "example": "INVOKE-200"
+          },
+          "error": {
+            "type": "string",
+            "description": "Vlocity status message. Success is reported as `OK`.",
+            "example": "OK"
+          }
+        },
+        "additionalProperties": true
+      },
+      "createCartResponse": {
+        "type": "object",
+        "description": "Result of converting a basket into a cart / order.",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "description": "Salesforce id of the created order.",
+            "example": "801Vd00000TPokOIAT"
+          },
+          "orderNumber": {
+            "type": "string",
+            "description": "Human readable order number.",
+            "example": "00586540"
+          },
+          "actions": {
+            "$ref": "#/components/schemas/actions"
+          },
+          "errorCode": {
+            "type": "string",
+            "description": "Vlocity status code. Success is reported as `INVOKE-200`.",
+            "example": "INVOKE-200"
+          },
+          "error": {
+            "type": "string",
+            "description": "Vlocity status message. Success is reported as `OK`.",
+            "example": "OK"
+          }
+        },
+        "additionalProperties": true
+      },
+      "vlocityErrorResponse": {
+        "type": "object",
+        "description": "Failure reported by the Vlocity Digital Commerce layer. `errorCode` and `error` are the field names this API actually uses; `reason` carries any additional detail.",
+        "required": [
+          "errorCode",
+          "error"
+        ],
+        "properties": {
+          "errorCode": {
+            "type": "string",
+            "description": "Vlocity status code, for example `INVOKE-400`.",
+            "example": "INVOKE-400"
+          },
+          "error": {
+            "type": "string",
+            "description": "Status message describing the failure.",
+            "example": "Invalid basket action"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Additional detail explaining why the request failed, when the originating system supplies one.",
+            "example": "basketAction must be one of AddWithNoConfig, updateBasket, addWithNoConfig"
+          },
+          "messages": {
+            "type": "array",
+            "description": "Validation or rule messages associated with the failure.",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "salesforceErrorResponse": {
+        "type": "array",
+        "description": "Platform-level failure raised by Salesforce Apex REST before the Vlocity layer is reached. Salesforce returns these as an array.",
+        "items": {
+          "type": "object",
+          "required": [
+            "errorCode",
+            "message"
+          ],
+          "properties": {
+            "errorCode": {
+              "type": "string",
+              "description": "Salesforce error code.",
+              "example": "INVALID_SESSION_ID"
+            },
+            "message": {
+              "type": "string",
+              "description": "Salesforce error message.",
+              "example": "Session expired or invalid"
+            },
+            "fields": {
+              "type": "array",
+              "description": "Fields the error relates to, when applicable.",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "errorResponse": {
+        "description": "Either a Vlocity failure object or a Salesforce platform failure array, depending on how far the request got.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/vlocityErrorResponse"
+          },
+          {
+            "$ref": "#/components/schemas/salesforceErrorResponse"
+          }
+        ]
+      }
+    },
+    "responses": {
+      "BasketResponse": {
+        "description": "Basket document. `cartContextKey` in the body supersedes the key used in the request.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/basketResponse"
+            },
+            "examples": {
+              "Basket with available actions": {
+                "summary": "Abridged basket showing the actions block that drives the next call",
+                "value": {
+                  "cartContextKey": "333ce5ecd7c3d039dd5897dacc20986f",
+                  "contextKey": "b980a6d194cb0c411c23a3173e48f2e7",
+                  "actions": {
+                    "updateBasketAction": {
+                      "rest": {
+                        "method": "updateBasketAction",
+                        "link": "/v3/catalogs/CTLG_SME_Digital_BroadbandOnly/basket/333ce5ecd7c3d039dd5897dacc20986f?contextKey=b980a6d194cb0c411c23a3173e48f2e7",
+                        "params": {
+                          "bundleContextKey": "35532192d3a75a5e9399791e317eeeed",
+                          "lineItemKey": "35532192d3a75a5e9399791e317eeeed",
+                          "basketAction": "updateBasket"
+                        }
+                      }
+                    },
+                    "addChildBasketAction": {
+                      "rest": {
+                        "method": "addChildBasketAction",
+                        "link": "/v3/catalogs/CTLG_SME_Digital_BroadbandOnly/basket/2f2423f284f752404235a38f87e1d663?contextKey=b980a6d194cb0c411c23a3173e48f2e7",
+                        "params": {
+                          "parentLineItemKey": "9a5eb3ad7a3ec9559f282cef2b4e944c",
+                          "parentHierarchyPath": "01t3L000005vUihQAE<01t3L000004UdZSQA0<01t3L000004UdYRQA0",
+                          "offer": "N0001093",
+                          "basketAction": "addWithNoConfig",
+                          "bundleContextKey": "1c5a9ccc2f26ff870debace088a0ada8"
+                        }
+                      }
+                    }
+                  },
+                  "errorCode": "INVOKE-200",
+                  "error": "OK"
+                }
+              }
+            }
+          }
+        }
+      },
+      "BadRequest": {
+        "description": "Bad Request. The payload is malformed, or a required key such as `offer`, `lineItemKey` or `bundleContextKey` is missing or inconsistent with the basket.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            },
+            "examples": {
+              "Vlocity error": {
+                "value": {
+                  "errorCode": "INVOKE-400",
+                  "error": "Invalid basket action",
+                  "reason": "basketAction must be one of AddWithNoConfig, updateBasket, addWithNoConfig"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Unauthorized. The bearer token is missing, expired or invalid.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            },
+            "examples": {
+              "Salesforce platform error": {
+                "value": [
+                  {
+                    "errorCode": "INVALID_SESSION_ID",
+                    "message": "Session expired or invalid"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Forbidden. The authenticated user lacks access to the catalog, the account, or the Apex REST resource.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            },
+            "examples": {
+              "Salesforce platform error": {
+                "value": [
+                  {
+                    "errorCode": "INSUFFICIENT_ACCESS",
+                    "message": "You do not have access to the Apex class named vlocity_cmt.DigitalCommerceService"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Not Found. The catalog code does not exist, or the `cartContextKey` is unknown or has been superseded by a later basket mutation.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            },
+            "examples": {
+              "Stale context key": {
+                "value": {
+                  "errorCode": "INVOKE-404",
+                  "error": "Basket not found",
+                  "reason": "cartContextKey is unknown or was replaced by a newer key returned from a previous basket update"
+                }
+              }
+            }
+          }
+        }
+      },
+      "MethodNotAllowed": {
+        "description": "Method Not Allowed. The resource does not support the HTTP method used.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            },
+            "examples": {
+              "Salesforce platform error": {
+                "value": [
+                  {
+                    "errorCode": "METHOD_NOT_ALLOWED",
+                    "message": "HTTP method not allowed for this resource"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "UnsupportedMediaType": {
+        "description": "Unsupported Media Type. The request body must be sent as `application/json`.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            },
+            "examples": {
+              "Vlocity error": {
+                "value": {
+                  "errorCode": "INVOKE-415",
+                  "error": "Unsupported media type",
+                  "reason": "Content-Type must be application/json"
+                }
+              }
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "Too Many Requests. A Salesforce API request limit or concurrency limit has been reached.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            },
+            "examples": {
+              "Salesforce platform error": {
+                "value": [
+                  {
+                    "errorCode": "REQUEST_LIMIT_EXCEEDED",
+                    "message": "TotalRequests Limit exceeded"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "InternalServerError": {
+        "description": "Internal Server Error. An unhandled Apex or Vlocity failure occurred while evaluating the basket.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            },
+            "examples": {
+              "Vlocity error": {
+                "value": {
+                  "errorCode": "INVOKE-500",
+                  "error": "Internal error",
+                  "reason": "Unexpected exception while evaluating catalog rules"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ServiceUnavailable": {
+        "description": "Service Unavailable. The Salesforce org is undergoing maintenance or the Digital Commerce service is temporarily unreachable.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            },
+            "examples": {
+              "Vlocity error": {
+                "value": {
+                  "errorCode": "INVOKE-503",
+                  "error": "Service unavailable",
+                  "reason": "Digital Commerce service is temporarily unavailable; retry with backoff"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Create Premises Address API",
+    "description": "Creates a Premises Address record in Salesforce Vlocity.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/bt-business/v65/vlocity-accounts/premises": {
+      "post": {
+        "tags": [
+          "Premises"
+        ],
+        "summary": "Create Premises Address",
+        "description": "Creates a new Premises Address record.",
+        "operationId": "createPremisesAddress",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePremisesRequest"
+              },
+              "example": {
+                "RecordTypeId": "0123L0000008nyOQAQ",
+                "vlocity_cmt__StreetAddress__c": "Scotts Lane",
+                "vlocity_cmt__City__c": "Somerset",
+                "vlocity_cmt__State__c": "Berkshire",
+                "vlocity_cmt__Country__c": "United Kingdom",
+                "vlocity_cmt__PostalCode__c": "TA21 8PL",
+                "BT_ExternalAddressId__c": "A90000555853",
+                "vlocity_cmt__PremisesNumber__c": "777354",
+                "vlocity_cmt__Status__c": "Active"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Premises Address created successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatePremisesResponse"
+                },
+                "example": {
+                  "id": "07kVd00000Evr5zIAB",
+                  "success": true,
+                  "errors": []
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreatePremisesRequest": {
+        "type": "object",
+        "required": [
+          "RecordTypeId",
+          "vlocity_cmt__StreetAddress__c",
+          "vlocity_cmt__City__c",
+          "vlocity_cmt__Country__c",
+          "vlocity_cmt__PostalCode__c"
+        ],
+        "properties": {
+          "RecordTypeId": {
+            "type": "string",
+            "description": "Salesforce Record Type Identifier",
+            "example": "0123L0000008nyOQAQ"
+          },
+          "vlocity_cmt__StreetAddress__c": {
+            "type": "string",
+            "description": "Street address",
+            "example": "Scotts Lane"
+          },
+          "vlocity_cmt__City__c": {
+            "type": "string",
+            "description": "City",
+            "example": "Somerset"
+          },
+          "vlocity_cmt__State__c": {
+            "type": "string",
+            "description": "State or County",
+            "example": "Berkshire"
+          },
+          "vlocity_cmt__Country__c": {
+            "type": "string",
+            "description": "Country",
+            "example": "United Kingdom"
+          },
+          "vlocity_cmt__PostalCode__c": {
+            "type": "string",
+            "description": "Postal code",
+            "example": "TA21 8PL"
+          },
+          "BT_ExternalAddressId__c": {
+            "type": "string",
+            "description": "External Address Identifier",
+            "example": "A90000555853"
+          },
+          "vlocity_cmt__PremisesNumber__c": {
+            "type": "string",
+            "description": "Premises Number",
+            "example": "777354"
+          },
+          "vlocity_cmt__Status__c": {
+            "type": "string",
+            "description": "Premises status",
+            "example": "Active"
+          }
+        }
+      },
+      "CreatePremisesResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Salesforce-generated Premises record Id",
+            "example": "07kVd00000Evr5zIAB"
+          },
+          "success": {
+            "type": "boolean",
+            "description": "Indicates successful creation",
+            "example": true
+          },
+          "errors": {
+            "type": "array",
+            "description": "List of errors returned by Salesforce",
+            "items": {
+              "type": "string"
+            },
+            "example": []
+          }
+        }
+      }
+    }
+  }
+}

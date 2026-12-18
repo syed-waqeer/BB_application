@@ -1,0 +1,628 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "external-salesforce-priceMatrixData-api-v1",
+    "description": "This API allows the API Consumer to retrieve priceMatrixData.\n\n## Authentication\n\nCalls are authorised with an OAuth 2.0 bearer token obtained via the client credentials grant, passed in the `Authorization` header.\n\nIn addition, the endpoint enforces **TLS mutual authentication**: the client must present a certificate issued for its registered application. Mutual TLS cannot be expressed as a security scheme in OpenAPI 3.0.x (the `mutualTLS` scheme type was introduced in OpenAPI 3.1), so it is documented here rather than declared under `components.securitySchemes`.\n\n## Error model\n\nEvery non-2xx response returns a `failureResponse` body carrying `code`, `message` and, where the originating system supplies one, `reason`. The gateway also echoes the failure on the `APIGW-Exception`, `APIGW-Exception-Code` and `APIGW-Exception-System` response headers.",
+    "version": "0.1"
+  },
+  "servers": [
+    {
+      "url": "https://api.business.bt.com/external/salesforce/v1/priceMatrixData",
+      "description": "Production"
+    },
+    {
+      "url": "https://api2.business.bt.com/external/salesforce/v1/priceMatrixData",
+      "description": "Production (api2 host, as used by the cURL sample)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "priceMatrixData",
+      "description": "Retrieval of product pricing matrix data from Salesforce / Vlocity."
+    }
+  ],
+  "security": [
+    {
+      "oAuth2": []
+    }
+  ],
+  "paths": {
+    "/": {
+      "post": {
+        "tags": [
+          "priceMatrixData"
+        ],
+        "summary": "pricematrix retrieve",
+        "operationId": "getPriceMatrixData",
+        "description": "<p>Consumer to retrieve pricematrix data</p> <p>This API supports TLS mutual authentication.</p> <details> <summary><b>Sandbox responses</b></summary> <p>This API resource is not deployed to sandbox.</p> </details>",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "cURL",
+            "source": "curl -X POST \\\n  --cert client.pem --key client.key \\\n  -H \"Authorization: Bearer <access_token>\" \\\n  -H \"APIGW-Tracking-Header: 96bb97fa-b941-46bb-8c4e-86c616c28a13\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n        \"input\": \"{}\",\n        \"sClassName\": \"vlocity_cmt.IntegrationProcedureService\",\n        \"sMethodName\": \"BTBB_PriceMatrixData\"\n      }' \\\n  https://api.business.bt.com/external/salesforce/v1/priceMatrixData/\n"
+          }
+        ],
+        "parameters": [
+          {
+            "name": "APIGW-Tracking-Header",
+            "in": "header",
+            "required": true,
+            "description": "A unique reference used to track the transaction end to end. The recommended format is UUID (a 36-character alphanumeric string \"XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX\").",
+            "schema": {
+              "type": "string",
+              "example": "96bb97fa-b941-46bb-8c4e-86c616c28a13",
+              "pattern": "^[\\w.~:@-]{1,255}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/getPriceMatrixDataRequest"
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/priceMatrixDataResponse"
+                },
+                "examples": {
+                  "Pricing matrix": {
+                    "value": {
+                      "IPResult": {
+                        "PricingMatrix": [
+                          { "NRC": 155, "MRC": 0, "prodCode": "V0003016", "charValue": "120;No", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 55, "MRC": 0, "prodCode": "V0003016", "charValue": "120;Yes", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 182.5, "MRC": 0, "prodCode": "V0003016", "charValue": "150;No", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 82.5, "MRC": 0, "prodCode": "V0003016", "charValue": "150;Yes", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 210, "MRC": 0, "prodCode": "V0003016", "charValue": "180;No", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 110, "MRC": 0, "prodCode": "V0003016", "charValue": "180;Yes", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 237.5, "MRC": 0, "prodCode": "V0003016", "charValue": "210;No", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 137.5, "MRC": 0, "prodCode": "V0003016", "charValue": "210;Yes", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 265, "MRC": 0, "prodCode": "V0003016", "charValue": "240;No", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 165, "MRC": 0, "prodCode": "V0003016", "charValue": "240;Yes", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 292.5, "MRC": 0, "prodCode": "V0003016", "charValue": "270;No", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 192.5, "MRC": 0, "prodCode": "V0003016", "charValue": "270;Yes", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 320, "MRC": 0, "prodCode": "V0003016", "charValue": "300;No", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 220, "MRC": 0, "prodCode": "V0003016", "charValue": "300;Yes", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 347.5, "MRC": 0, "prodCode": "V0003016", "charValue": "330;No", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 247.5, "MRC": 0, "prodCode": "V0003016", "charValue": "330;Yes", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 375, "MRC": 0, "prodCode": "V0003016", "charValue": "360;No", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 275, "MRC": 0, "prodCode": "V0003016", "charValue": "360;Yes", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 402.5, "MRC": 0, "prodCode": "V0003016", "charValue": "390;No", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 302.5, "MRC": 0, "prodCode": "V0003016", "charValue": "390;Yes", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 430, "MRC": 0, "prodCode": "V0003016", "charValue": "420;No", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 330, "MRC": 0, "prodCode": "V0003016", "charValue": "420;Yes", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 457.5, "MRC": 0, "prodCode": "V0003016", "charValue": "450;No", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 357.5, "MRC": 0, "prodCode": "V0003016", "charValue": "450;Yes", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 100, "MRC": 0, "prodCode": "V0003016", "charValue": "90;No", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 0, "MRC": 0, "prodCode": "V0003016", "charValue": "90;Yes", "charName": "Duration;IsItFTTPProOffer", "ProductName": "Expert Setup" },
+                          { "NRC": 110, "MRC": 0, "prodCode": "V0003200", "charValue": "Customer requested fast track", "charName": "Expedite Reason", "ProductName": "Broadband Fast Track Charge" },
+                          { "NRC": 0, "MRC": 0, "prodCode": "V0003200", "charValue": "In response to BT delay/issue", "charName": "Expedite Reason", "ProductName": "Broadband Fast Track Charge" },
+                          { "NRC": 0, "MRC": 74.95, "prodCode": "N0001031", "charValue": "12 Months", "charName": "Minimum Term", "ProductName": "Full Fibre Gigabit Essential" },
+                          { "NRC": 0, "MRC": 84.95, "prodCode": "N0001149", "charValue": "12 Months", "charName": "Minimum Term", "ProductName": "Full Fibre Gigabit Enhanced" },
+                          { "NRC": 0, "MRC": 94.95, "prodCode": "N0001220", "charValue": "12 Months", "charName": "Minimum Term", "ProductName": "Full Fibre Gigabit Pro" },
+                          { "NRC": 0, "MRC": 144.95, "prodCode": "N0002476", "charValue": "12 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 1.6 Gigabit Pro" },
+                          { "NRC": 0, "MRC": 134.95, "prodCode": "N0002477", "charValue": "12 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 1.6 Gigabit Enhanced" },
+                          { "NRC": 0, "MRC": 124.95, "prodCode": "N0002478", "charValue": "12 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 1.6 Gigabit Essential" },
+                          { "NRC": 0, "MRC": 69.95, "prodCode": "V0002358", "charValue": "12 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 100 Essential" },
+                          { "NRC": 0, "MRC": 79.95, "prodCode": "V0002359", "charValue": "12 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 100 Enhanced" },
+                          { "NRC": 0, "MRC": 89.95, "prodCode": "V0002360", "charValue": "12 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 100 Pro" },
+                          { "NRC": 0, "MRC": 84.95, "prodCode": "V0002361", "charValue": "12 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 150 Essential" },
+                          { "NRC": 0, "MRC": 94.95, "prodCode": "V0002362", "charValue": "12 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 150 Enhanced" },
+                          { "NRC": 0, "MRC": 104.95, "prodCode": "V0002363", "charValue": "12 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 150 Pro" },
+                          { "NRC": 0, "MRC": 104.95, "prodCode": "V0002364", "charValue": "12 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 300 Enhanced" },
+                          { "NRC": 0, "MRC": 94.95, "prodCode": "V0002365", "charValue": "12 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 300 Essential" },
+                          { "NRC": 0, "MRC": 114.95, "prodCode": "V0002366", "charValue": "12 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 300 Pro" },
+                          { "NRC": 0, "MRC": 114.95, "prodCode": "V0002367", "charValue": "12 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 500 Enhanced" },
+                          { "NRC": 0, "MRC": 104.95, "prodCode": "V0002368", "charValue": "12 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 500 Essential" },
+                          { "NRC": 0, "MRC": 124.95, "prodCode": "V0002369", "charValue": "12 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 500 Pro" },
+                          { "NRC": 0, "MRC": 124.95, "prodCode": "V0002370", "charValue": "12 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 900 Enhanced" },
+                          { "NRC": 0, "MRC": 114.95, "prodCode": "V0002371", "charValue": "12 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 900 Essential" },
+                          { "NRC": 0, "MRC": 134.95, "prodCode": "V0002372", "charValue": "12 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 900 Pro" },
+                          { "NRC": 0, "MRC": 59.95, "prodCode": "N0001031", "charValue": "24 Months", "charName": "Minimum Term", "ProductName": "Full Fibre Gigabit Essential" },
+                          { "NRC": 0, "MRC": 69.95, "prodCode": "N0001149", "charValue": "24 Months", "charName": "Minimum Term", "ProductName": "Full Fibre Gigabit Enhanced" },
+                          { "NRC": 0, "MRC": 79.95, "prodCode": "N0001220", "charValue": "24 Months", "charName": "Minimum Term", "ProductName": "Full Fibre Gigabit Pro" },
+                          { "NRC": 0, "MRC": 89.95, "prodCode": "N0002476", "charValue": "24 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 1.6 Gigabit Pro" },
+                          { "NRC": 0, "MRC": 79.95, "prodCode": "N0002477", "charValue": "24 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 1.6 Gigabit Enhanced" },
+                          { "NRC": 0, "MRC": 69.95, "prodCode": "N0002478", "charValue": "24 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 1.6 Gigabit Essential" },
+                          { "NRC": 0, "MRC": 34.95, "prodCode": "V0002358", "charValue": "24 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 100 Essential" },
+                          { "NRC": 0, "MRC": 44.95, "prodCode": "V0002359", "charValue": "24 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 100 Enhanced" },
+                          { "NRC": 0, "MRC": 54.95, "prodCode": "V0002360", "charValue": "24 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 100 Pro" },
+                          { "NRC": 0, "MRC": 39.95, "prodCode": "V0002361", "charValue": "24 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 150 Essential" },
+                          { "NRC": 0, "MRC": 49.95, "prodCode": "V0002362", "charValue": "24 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 150 Enhanced" },
+                          { "NRC": 0, "MRC": 59.95, "prodCode": "V0002363", "charValue": "24 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 150 Pro" },
+                          { "NRC": 0, "MRC": 54.95, "prodCode": "V0002364", "charValue": "24 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 300 Enhanced" },
+                          { "NRC": 0, "MRC": 44.95, "prodCode": "V0002365", "charValue": "24 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 300 Essential" },
+                          { "NRC": 0, "MRC": 64.95, "prodCode": "V0002366", "charValue": "24 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 300 Pro" },
+                          { "NRC": 0, "MRC": 59.95, "prodCode": "V0002367", "charValue": "24 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 500 Enhanced" },
+                          { "NRC": 0, "MRC": 49.95, "prodCode": "V0002368", "charValue": "24 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 500 Essential" },
+                          { "NRC": 0, "MRC": 69.95, "prodCode": "V0002369", "charValue": "24 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 500 Pro" },
+                          { "NRC": 0, "MRC": 69.95, "prodCode": "V0002370", "charValue": "24 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 900 Enhanced" },
+                          { "NRC": 0, "MRC": 59.95, "prodCode": "V0002371", "charValue": "24 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 900 Essential" },
+                          { "NRC": 0, "MRC": 79.95, "prodCode": "V0002372", "charValue": "24 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 900 Pro" },
+                          { "NRC": 0, "MRC": 59.95, "prodCode": "N0001031", "charValue": "36 Months", "charName": "Minimum Term", "ProductName": "Full Fibre Gigabit Essential" },
+                          { "NRC": 0, "MRC": 69.95, "prodCode": "N0001149", "charValue": "36 Months", "charName": "Minimum Term", "ProductName": "Full Fibre Gigabit Enhanced" },
+                          { "NRC": 0, "MRC": 79.95, "prodCode": "N0001220", "charValue": "36 Months", "charName": "Minimum Term", "ProductName": "Full Fibre Gigabit Pro" },
+                          { "NRC": 0, "MRC": 89.95, "prodCode": "N0002476", "charValue": "36 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 1.6 Gigabit Pro" },
+                          { "NRC": 0, "MRC": 79.95, "prodCode": "N0002477", "charValue": "36 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 1.6 Gigabit Enhanced" },
+                          { "NRC": 0, "MRC": 69.95, "prodCode": "N0002478", "charValue": "36 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 1.6 Gigabit Essential" },
+                          { "NRC": 0, "MRC": 34.95, "prodCode": "V0002358", "charValue": "36 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 100 Essential" },
+                          { "NRC": 0, "MRC": 44.95, "prodCode": "V0002359", "charValue": "36 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 100 Enhanced" },
+                          { "NRC": 0, "MRC": 54.95, "prodCode": "V0002360", "charValue": "36 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 100 Pro" },
+                          { "NRC": 0, "MRC": 39.95, "prodCode": "V0002361", "charValue": "36 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 150 Essential" },
+                          { "NRC": 0, "MRC": 49.95, "prodCode": "V0002362", "charValue": "36 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 150 Enhanced" },
+                          { "NRC": 0, "MRC": 59.95, "prodCode": "V0002363", "charValue": "36 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 150 Pro" },
+                          { "NRC": 0, "MRC": 54.95, "prodCode": "V0002364", "charValue": "36 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 300 Enhanced" },
+                          { "NRC": 0, "MRC": 44.95, "prodCode": "V0002365", "charValue": "36 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 300 Essential" },
+                          { "NRC": 0, "MRC": 64.95, "prodCode": "V0002366", "charValue": "36 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 300 Pro" },
+                          { "NRC": 0, "MRC": 59.95, "prodCode": "V0002367", "charValue": "36 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 500 Enhanced" },
+                          { "NRC": 0, "MRC": 49.95, "prodCode": "V0002368", "charValue": "36 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 500 Essential" },
+                          { "NRC": 0, "MRC": 69.95, "prodCode": "V0002369", "charValue": "36 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 500 Pro" },
+                          { "NRC": 0, "MRC": 69.95, "prodCode": "V0002370", "charValue": "36 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 900 Enhanced" },
+                          { "NRC": 0, "MRC": 59.95, "prodCode": "V0002371", "charValue": "36 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 900 Essential" },
+                          { "NRC": 0, "MRC": 79.95, "prodCode": "V0002372", "charValue": "36 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 900 Pro" },
+                          { "NRC": 0, "MRC": 59.95, "prodCode": "N0001031", "charValue": "60 Months", "charName": "Minimum Term", "ProductName": "Full Fibre Gigabit Essential" },
+                          { "NRC": 0, "MRC": 69.95, "prodCode": "N0001149", "charValue": "60 Months", "charName": "Minimum Term", "ProductName": "Full Fibre Gigabit Enhanced" },
+                          { "NRC": 0, "MRC": 79.95, "prodCode": "N0001220", "charValue": "60 Months", "charName": "Minimum Term", "ProductName": "Full Fibre Gigabit Pro" },
+                          { "NRC": 0, "MRC": 134.95, "prodCode": "N0002476", "charValue": "60 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 1.6 Gigabit Pro" },
+                          { "NRC": 0, "MRC": 124.95, "prodCode": "N0002477", "charValue": "60 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 1.6 Gigabit Enhanced" },
+                          { "NRC": 0, "MRC": 114.95, "prodCode": "N0002478", "charValue": "60 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 1.6 Gigabit Essential" },
+                          { "NRC": 0, "MRC": 59.95, "prodCode": "V0002358", "charValue": "60 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 100 Essential" },
+                          { "NRC": 0, "MRC": 69.95, "prodCode": "V0002359", "charValue": "60 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 100 Enhanced" },
+                          { "NRC": 0, "MRC": 79.95, "prodCode": "V0002360", "charValue": "60 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 100 Pro" },
+                          { "NRC": 0, "MRC": 74.95, "prodCode": "V0002361", "charValue": "60 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 150 Essential" },
+                          { "NRC": 0, "MRC": 84.95, "prodCode": "V0002362", "charValue": "60 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 150 Enhanced" },
+                          { "NRC": 0, "MRC": 94.95, "prodCode": "V0002363", "charValue": "60 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 150 Pro" },
+                          { "NRC": 0, "MRC": 94.95, "prodCode": "V0002364", "charValue": "60 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 300 Enhanced" },
+                          { "NRC": 0, "MRC": 84.95, "prodCode": "V0002365", "charValue": "60 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 300 Essential" },
+                          { "NRC": 0, "MRC": 104.95, "prodCode": "V0002366", "charValue": "60 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 300 Pro" },
+                          { "NRC": 0, "MRC": 104.95, "prodCode": "V0002367", "charValue": "60 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 500 Enhanced" },
+                          { "NRC": 0, "MRC": 94.95, "prodCode": "V0002368", "charValue": "60 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 500 Essential" },
+                          { "NRC": 0, "MRC": 114.95, "prodCode": "V0002369", "charValue": "60 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 500 Pro" },
+                          { "NRC": 0, "MRC": 114.95, "prodCode": "V0002370", "charValue": "60 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 900 Enhanced" },
+                          { "NRC": 0, "MRC": 104.95, "prodCode": "V0002371", "charValue": "60 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 900 Essential" },
+                          { "NRC": 0, "MRC": 124.95, "prodCode": "V0002372", "charValue": "60 Months", "charName": "Minimum Term", "ProductName": "Full Fibre 900 Pro" },
+                          { "NRC": 125, "MRC": 0, "prodCode": "N0001093", "charValue": ";Shift ONT", "charName": "Recommended Minimum SVR;Site Visit Reason", "ProductName": "Managed Install" },
+                          { "NRC": 39.95, "MRC": 0, "prodCode": "N0001093", "charValue": "Advanced;Advanced", "charName": "Recommended Minimum SVR;Site Visit Reason", "ProductName": "Managed Install" },
+                          { "NRC": 0, "MRC": 0, "prodCode": "N0001093", "charValue": "Advanced;Premium", "charName": "Recommended Minimum SVR;Site Visit Reason", "ProductName": "Managed Install" },
+                          { "NRC": 125, "MRC": 0, "prodCode": "N0001093", "charValue": "Advanced;Shift ONT", "charName": "Recommended Minimum SVR;Site Visit Reason", "ProductName": "Managed Install" },
+                          { "NRC": 0, "MRC": 0, "prodCode": "N0001093", "charValue": "Advanced;Standard", "charName": "Recommended Minimum SVR;Site Visit Reason", "ProductName": "Managed Install" },
+                          { "NRC": 234.95, "MRC": 0, "prodCode": "N0001093", "charValue": "Premium;Advanced", "charName": "Recommended Minimum SVR;Site Visit Reason", "ProductName": "Managed Install" },
+                          { "NRC": 39.95, "MRC": 0, "prodCode": "N0001093", "charValue": "Premium;Premium", "charName": "Recommended Minimum SVR;Site Visit Reason", "ProductName": "Managed Install" },
+                          { "NRC": 125, "MRC": 0, "prodCode": "N0001093", "charValue": "Premium;Shift ONT", "charName": "Recommended Minimum SVR;Site Visit Reason", "ProductName": "Managed Install" },
+                          { "NRC": 0, "MRC": 0, "prodCode": "N0001093", "charValue": "Premium;Standard", "charName": "Recommended Minimum SVR;Site Visit Reason", "ProductName": "Managed Install" },
+                          { "NRC": 234.95, "MRC": 0, "prodCode": "N0001093", "charValue": "Standard;Advanced", "charName": "Recommended Minimum SVR;Site Visit Reason", "ProductName": "Managed Install" },
+                          { "NRC": 104.95, "MRC": 0, "prodCode": "N0001093", "charValue": "Standard;Premium", "charName": "Recommended Minimum SVR;Site Visit Reason", "ProductName": "Managed Install" },
+                          { "NRC": 125, "MRC": 0, "prodCode": "N0001093", "charValue": "Standard;Shift ONT", "charName": "Recommended Minimum SVR;Site Visit Reason", "ProductName": "Managed Install" },
+                          { "NRC": 39.95, "MRC": 0, "prodCode": "N0001093", "charValue": "Standard;Standard", "charName": "Recommended Minimum SVR;Site Visit Reason", "ProductName": "Managed Install" },
+                          { "NRC": 39.95, "MRC": 0, "prodCode": "N0001093", "charValue": "Unknown;Advanced", "charName": "Recommended Minimum SVR;Site Visit Reason", "ProductName": "Managed Install" },
+                          { "NRC": 39.95, "MRC": 0, "prodCode": "N0001093", "charValue": "Unknown;Premium", "charName": "Recommended Minimum SVR;Site Visit Reason", "ProductName": "Managed Install" },
+                          { "NRC": 125, "MRC": 0, "prodCode": "N0001093", "charValue": "Unknown;Shift ONT", "charName": "Recommended Minimum SVR;Site Visit Reason", "ProductName": "Managed Install" },
+                          { "NRC": 39.95, "MRC": 0, "prodCode": "N0001093", "charValue": "Unknown;Standard", "charName": "Recommended Minimum SVR;Site Visit Reason", "ProductName": "Managed Install" }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request\n\n| Code | Message | Description |\n| ---- | ------- | ----------- |\n| 21 | Missing body | This resource requires a body to be provided in the request. |\n| 22 | Invalid body | The body of the request does not conform to a standard and cannot be parsed. |\n| 25 | Missing header: \\<parameter\\> | The indicated parameter is missing from the request header. |\n| 26 | Invalid header value: \\<parameter\\> | The indicated parameter is invalid from the request header. |\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/failureResponse"
+                },
+                "examples": {
+                  "APIGW error": {
+                    "value": {
+                      "code": "26",
+                      "message": "Invalid header value: <parameter>",
+                      "reason": "APIGW-Tracking-Header does not match the required pattern"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "APIGW-Exception": {
+                "$ref": "#/components/headers/ExceptionOptional"
+              },
+              "APIGW-Exception-Code": {
+                "$ref": "#/components/headers/ExceptionCodeOptional"
+              },
+              "APIGW-Exception-System": {
+                "$ref": "#/components/headers/ExceptionSystemOptional"
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized\n\n| Code | Message | Description |\n| ---- | ------- | ----------- |\n| 41 | Invalid credentials | The <i>Authorization</i> parameter is not valid. |\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/failureResponse"
+                },
+                "examples": {
+                  "APIGW error": {
+                    "value": {
+                      "code": "41",
+                      "message": "Invalid credentials",
+                      "reason": "Access token is expired or malformed"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "APIGW-Exception": {
+                "$ref": "#/components/headers/Exception"
+              },
+              "APIGW-Exception-Code": {
+                "$ref": "#/components/headers/ExceptionCode"
+              },
+              "APIGW-Exception-System": {
+                "$ref": "#/components/headers/ExceptionSystem"
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/APIGWForbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/APIGWMethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/APIGWUnsupportedType"
+          },
+          "429": {
+            "$ref": "#/components/responses/APIGWTooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/APIGWInternalError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "oAuth2": {
+        "type": "oauth2",
+        "description": "OAuth 2.0 client credentials grant. Exchange your registered client ID and secret for an access token, then send it as `Authorization: Bearer <access_token>`. Confirm the token endpoint against your BT APIGW onboarding pack before publishing.",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://api.business.bt.com/oauth2/accesstoken",
+            "scopes": {}
+          }
+        }
+      }
+    },
+    "schemas": {
+      "priceMatrixDataRequest": {
+        "type": "object",
+        "description": "Invocation envelope for the Vlocity Integration Procedure that returns pricing matrix data.",
+        "required": [
+          "input",
+          "sClassName",
+          "sMethodName"
+        ],
+        "properties": {
+          "input": {
+            "type": "string",
+            "description": "Integration Procedure input, supplied as a JSON-encoded string. Pass \"{}\" to retrieve the full matrix without filtering.",
+            "example": "{}"
+          },
+          "sClassName": {
+            "type": "string",
+            "description": "Fully qualified Salesforce / Vlocity service class to invoke.",
+            "example": "vlocity_cmt.IntegrationProcedureService"
+          },
+          "sMethodName": {
+            "type": "string",
+            "description": "Name of the Integration Procedure to execute.",
+            "example": "BTBB_PriceMatrixData"
+          }
+        }
+      },
+      "priceMatrixDataResponse": {
+        "type": "object",
+        "description": "Integration Procedure response. On success `IPResult` is populated; on a downstream failure `error` carries the message.",
+        "properties": {
+          "IPResult": {
+            "type": "object",
+            "description": "Integration Procedure result wrapper.",
+            "properties": {
+              "PricingMatrix": {
+                "type": "array",
+                "description": "One entry per priced combination of product and characteristic values.",
+                "items": {
+                  "$ref": "#/components/schemas/pricingMatrixEntry"
+                }
+              }
+            }
+          },
+          "error": {
+            "type": "string",
+            "description": "Error text returned by the Integration Procedure. Empty or absent on success.",
+            "example": ""
+          }
+        }
+      },
+      "pricingMatrixEntry": {
+        "type": "object",
+        "description": "A single priced row of the pricing matrix.",
+        "properties": {
+          "NRC": {
+            "type": "number",
+            "description": "Non-recurring charge in GBP, excluding VAT.",
+            "example": 155
+          },
+          "MRC": {
+            "type": "number",
+            "description": "Monthly recurring charge in GBP, excluding VAT.",
+            "example": 0
+          },
+          "prodCode": {
+            "type": "string",
+            "description": "Product code this pricing row applies to.",
+            "example": "V0003016"
+          },
+          "charValue": {
+            "type": "string",
+            "description": "Semicolon-separated characteristic values, positionally aligned with `charName`.",
+            "example": "120;No"
+          },
+          "charName": {
+            "type": "string",
+            "description": "Semicolon-separated characteristic names, positionally aligned with `charValue`.",
+            "example": "Duration;IsItFTTPProOffer"
+          },
+          "ProductName": {
+            "type": "string",
+            "description": "Commercial product name.",
+            "example": "Expert Setup"
+          }
+        }
+      },
+      "failureResponse": {
+        "type": "object",
+        "description": "Standard APIGW error body returned for every non-2xx response.",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Represents the error code.",
+            "example": "26"
+          },
+          "message": {
+            "type": "string",
+            "description": "Represents the error message.",
+            "example": "Invalid header value: <parameter>"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Optional additional detail explaining why the request failed. Populated when the originating system supplies a reason.",
+            "example": "APIGW-Tracking-Header does not match the required pattern"
+          }
+        }
+      }
+    },
+    "requestBodies": {
+      "getPriceMatrixDataRequest": {
+        "description": "Integration Procedure invocation payload. The only supported media type is `application/json`.",
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/priceMatrixDataRequest"
+            },
+            "example": {
+              "input": "{}",
+              "sClassName": "vlocity_cmt.IntegrationProcedureService",
+              "sMethodName": "BTBB_PriceMatrixData"
+            }
+          }
+        }
+      }
+    },
+    "headers": {
+      "ExceptionOptional": {
+        "schema": {
+          "type": "string"
+        },
+        "description": "Header carrying the message of the exception."
+      },
+      "ExceptionCodeOptional": {
+        "schema": {
+          "type": "string"
+        },
+        "description": "Header carrying the code of the exception."
+      },
+      "ExceptionSystemOptional": {
+        "schema": {
+          "type": "string"
+        },
+        "description": "Header carrying the system from which the exception has originated."
+      },
+      "Exception": {
+        "schema": {
+          "type": "string"
+        },
+        "description": "Header carrying the message of the exception.",
+        "required": true
+      },
+      "ExceptionCode": {
+        "schema": {
+          "type": "string"
+        },
+        "description": "Header carrying the code of the exception.",
+        "required": true
+      },
+      "ExceptionSystem": {
+        "schema": {
+          "type": "string"
+        },
+        "description": "Header carrying the system from which the exception has originated.",
+        "required": true
+      }
+    },
+    "responses": {
+      "APIGWForbidden": {
+        "description": "Forbidden\n\n| Code | Message | Description |\n| ---- | ------- | ----------- |\n| 50 | Access denied | The client application is not authorised to call this resource. |\n| 53 | Too many requests | The client application has made too many requests in a short time; please try again later. |\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/failureResponse"
+            },
+            "examples": {
+              "APIGW error": {
+                "value": {
+                  "code": "50",
+                  "message": "Access denied",
+                  "reason": "Client application is not subscribed to this resource"
+                }
+              }
+            }
+          }
+        },
+        "headers": {
+          "APIGW-Exception": {
+            "$ref": "#/components/headers/Exception"
+          },
+          "APIGW-Exception-Code": {
+            "$ref": "#/components/headers/ExceptionCode"
+          },
+          "APIGW-Exception-System": {
+            "$ref": "#/components/headers/ExceptionSystem"
+          }
+        }
+      },
+      "APIGWMethodNotAllowed": {
+        "description": "Method Not Allowed\n\n| Code | Message | Description |\n| ---- | ------- | ----------- |\n| 61 | Method not allowed | The requested method is not supported by this resource. |\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/failureResponse"
+            },
+            "examples": {
+              "APIGW error": {
+                "value": {
+                  "code": "61",
+                  "message": "Method not allowed",
+                  "reason": "Only POST is supported by this resource"
+                }
+              }
+            }
+          }
+        },
+        "headers": {
+          "APIGW-Exception": {
+            "$ref": "#/components/headers/Exception"
+          },
+          "APIGW-Exception-Code": {
+            "$ref": "#/components/headers/ExceptionCode"
+          },
+          "APIGW-Exception-System": {
+            "$ref": "#/components/headers/ExceptionSystem"
+          }
+        }
+      },
+      "APIGWUnsupportedType": {
+        "description": "Unsupported Media Type\n\n| Code | Message | Description |\n| ---- | ------- | ----------- |\n| 68 | Unsupported media type | The request body does not match a supported content-type. |\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/failureResponse"
+            },
+            "examples": {
+              "APIGW error": {
+                "value": {
+                  "code": "68",
+                  "message": "Unsupported media type",
+                  "reason": "Content-Type must be application/json"
+                }
+              }
+            }
+          }
+        },
+        "headers": {
+          "APIGW-Exception": {
+            "$ref": "#/components/headers/Exception"
+          },
+          "APIGW-Exception-Code": {
+            "$ref": "#/components/headers/ExceptionCode"
+          },
+          "APIGW-Exception-System": {
+            "$ref": "#/components/headers/ExceptionSystem"
+          }
+        }
+      },
+      "APIGWTooManyRequests": {
+        "description": "Too Many Requests\n\n| Code | Message | Description |\n| ---- | ------- | ----------- |\n| 80 | Too many requests | The client application has made too many requests in a short time; please try again later. |\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/failureResponse"
+            },
+            "examples": {
+              "APIGW error": {
+                "value": {
+                  "code": "80",
+                  "message": "Too many requests",
+                  "reason": "Rate limit exceeded for this client application"
+                }
+              }
+            }
+          }
+        },
+        "headers": {
+          "APIGW-Exception": {
+            "$ref": "#/components/headers/Exception"
+          },
+          "APIGW-Exception-Code": {
+            "$ref": "#/components/headers/ExceptionCode"
+          },
+          "APIGW-Exception-System": {
+            "$ref": "#/components/headers/ExceptionSystem"
+          }
+        }
+      },
+      "APIGWInternalError": {
+        "description": "Internal Server Error\n\n| Code | Message | Description |\n| ---- | ------- | ----------- |\n| 01 | Internal Error | BT error code. |\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/failureResponse"
+            },
+            "examples": {
+              "APIGW error": {
+                "value": {
+                  "code": "01",
+                  "message": "Internal Error",
+                  "reason": "Unexpected error invoking the downstream Integration Procedure"
+                }
+              }
+            }
+          }
+        },
+        "headers": {
+          "APIGW-Exception": {
+            "$ref": "#/components/headers/Exception"
+          },
+          "APIGW-Exception-Code": {
+            "$ref": "#/components/headers/ExceptionCode"
+          },
+          "APIGW-Exception-System": {
+            "$ref": "#/components/headers/ExceptionSystem"
+          }
+        }
+      }
+    }
+  }
+}

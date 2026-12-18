@@ -1,0 +1,205 @@
+{
+  "_source": "BB: transcribed from BB screenshots where visible, otherwise ASSUMED.",
+  "companySizeModal": {
+    "title": "Let us know your company size",
+    "intro": "Before you choose your packages, select your company size to tailor your order experience.",
+    "options": [
+      {
+        "value": "1-10",
+        "label": "1-10 employees"
+      },
+      {
+        "value": "11+",
+        "label": "11+ employees"
+      }
+    ],
+    "notice": null,
+    "save": "Save"
+  },
+  "packagesPage": {
+    "title": "Packages",
+    "intro": "Choose the broadband plan for your business. Mix and match users across plans.",
+    "companySizeLabel": "Company size:",
+    "viewOffers": "View 3 offers",
+    "comparePackages": "Compare packages",
+    "includedApps": "Included apps:",
+    "viewAllFeatures": "View all features",
+    "perUserMonth": "a user/month (ex VAT)",
+    "increasesLabel": "Monthly bill increases to:",
+    "additionalNumbersNote": "Static IP free with this plan"
+  },
+  "packageCards": {
+    "Essential": {
+      "tag": "Full Fibre | 104Mbps",
+      "summary": "Basics brilliantly done. The perfect fit for cost-conscious businesses with big ambitions.",
+      "lead": null,
+      "bullets": [
+        "Unlimited data and free guest Wi-Fi",
+        "Minimum speed guarantee",
+        "24/7 support and security controls"
+      ],
+      "showsAdditionalNumbersNote": false,
+      "apps": [
+        "Smart Hub 3"
+      ]
+    },
+    "Enhanced": {
+      "tag": "Full Fibre | 500Mbps",
+      "summary": "An unbreakable connection. Broadband you can depend on, automatically switching to EE 4G if there's ever a problem.",
+      "lead": "All features of Essential,",
+      "bullets": [
+        "Hybrid Backup means no loss of service",
+        "Free 4G connection before installation",
+        "Get a free static IP address"
+      ],
+      "showsAdditionalNumbersNote": true,
+      "apps": [
+        "Smart Hub 3",
+        "Hybrid Backup"
+      ]
+    },
+    "Pro": {
+      "tag": "Full Fibre | 910Mbps",
+      "summary": "Smart, powerful performance. Coverage that's second to none with Complete Wi-Fi Plus, and our most advanced hub yet.",
+      "lead": "All features of Essential and Enhanced,",
+      "bullets": [
+        "Guaranteed Wi-Fi coverage",
+        "Wi-Fi booster extenders and Smart Hub 3",
+        "Next day fault fixes with Prompt Care"
+      ],
+      "showsAdditionalNumbersNote": true,
+      "apps": [
+        "Smart Hub 3",
+        "Complete Wi-Fi Plus",
+        "Prompt Care"
+      ]
+    }
+  },
+  "priceRiseDates": [
+    "1 April 2027",
+    "1 April 2028",
+    "1 April 2029"
+  ],
+  "extras": {
+    "additionalNumbers": {
+      "title": "Additional numbers",
+      "body": "Each user receives a phone number with their package, but shared business services and call routing features like hunt groups and auto attendant require an additional number for each. You can also use additional numbers for certain departments, call queues, or to use specific local numbers for certain areas.",
+      "learnMore": "Learn more",
+      "priceSuffix": "a user / month (ex VAT)",
+      "cta": "Buy additional numbers"
+    },
+    "international": {
+      "title": "Need international calling?",
+      "body": "Pick from 100, 500 or 1000 minutes a month for global coverage. Minutes are shared across all users in your package(s).",
+      "learnMore": "Learn more",
+      "countries": "View 74+ supported countries",
+      "pricePrefix": "Starts from",
+      "priceSuffix": "/ month (ex VAT)",
+      "cta": "Buy international minutes"
+    }
+  },
+  "faqTitle": "Frequently asked questions (FAQs)",
+  "faqQuestions": [
+    "What are the annual price rises?",
+    "What is Full Fibre?"
+  ],
+  "footer": {
+    "monthly": "Monthly",
+    "oneOff": "One-off",
+    "vat": "VAT included",
+    "viewSummary": "View order summary"
+  },
+  "offer": {
+    "code": "PRO50",
+    "title": "50% off Pro broadband",
+    "text": "PRO50: 50% off Pro broadband, £0 activation fee on all plans",
+    "ends": "Offer ends 15 November 2026",
+    "discount": 0.5,
+    "detail": "50% off packages"
+  },
+  "addOnsPage": {
+    "back": "Back",
+    "intro": "Customise your broadband with connectivity, security and support extras.",
+    "allTab": "All",
+    "groups": [
+      {
+        "name": "Connectivity",
+        "products": [
+          "Static IP (1 address)",
+          "Static IP (5 addresses)",
+          "Hybrid Backup",
+          "Complete Wi-Fi Plus"
+        ]
+      },
+      {
+        "name": "Security",
+        "products": [
+          "Wi-Fi Security Controls"
+        ]
+      },
+      {
+        "name": "Support",
+        "products": [
+          "Prompt Care"
+        ]
+      }
+    ],
+    "cards": {
+      "Static IP (1 address)": {
+        "tagline": "Access your servers, services and devices remotely with a single IP address.",
+        "footnote": "This reduces downtime when new dynamic IP addresses are allocated."
+      },
+      "Static IP (5 addresses)": {
+        "tagline": "Five static IP addresses (50% off).",
+        "footnote": null
+      },
+      "Hybrid Backup": {
+        "tagline": "Automatic switch to EE 4G if your line drops.",
+        "footnote": null
+      },
+      "Complete Wi-Fi Plus": {
+        "tagline": "Guaranteed wall-to-wall Wi-Fi with booster discs.",
+        "footnote": null
+      },
+      "Wi-Fi Security Controls": {
+        "tagline": "Content controls and Web Threat Protect.",
+        "footnote": null
+      },
+      "Prompt Care": {
+        "tagline": "Next day fault fixes.",
+        "footnote": null
+      }
+    },
+    "notAvailableEssential": "Not available for this plan",
+    "perUserMonth": "a user / month (ex VAT)",
+    "viewOptions": "View options",
+    "faqQuestions": [
+      "What is a static IP address?",
+      "What is Hybrid Backup?"
+    ],
+    "next": "Next: Devices"
+  },
+  "header": {
+    "utility": [
+      "For the home",
+      "UK business",
+      "International business"
+    ],
+    "language": "English",
+    "nav": [
+      "Small and medium business",
+      "Corporate",
+      "Public sector",
+      "Help",
+      "About"
+    ]
+  },
+  "devicesPage": {
+    "title": "Choose devices",
+    "intro": "Choose extra hubs, Wi-Fi discs and phones for your Business Broadband and Digital Line.",
+    "tabs": [
+      "Hubs & Wi-Fi",
+      "Phones"
+    ]
+  }
+}

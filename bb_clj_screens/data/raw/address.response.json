@@ -1,0 +1,44 @@
+[
+  {
+    "id": "R01629095259",
+    "addressVerificationNeeded": false,
+    "addressMatch": false,
+    "uprn": "",
+    "parentUPRN": "",
+    "addressSource": "ROBT",
+    "exchangeGroupCode": "DEN  ",
+    "districtCode": "NS",
+    "qualifier": "Gold",
+    "streetNr": "14",
+    "streetName": "Netherkirkgate",
+    "postcode": "AB10 1AU",
+    "locality": "",
+    "city": "Aberdeen",
+    "country": "United Kingdom",
+    "postalOrganisation": "BENEFICIAL FINANCE BRANCH",
+    "poBox": "",
+    "county": "Aberdeenshire",
+    "bestAddressLine1": "Beneficial Finance Branch",
+    "bestAddressLine2": "14 Netherkirkgate",
+    "bestAddressLine3": "Aberdeen",
+    "bestAddressLine4": "",
+    "@type": "BtGeographicAddress",
+    "geographicLocationRefOrValue": {
+      "geometry": [
+        {
+          "x": "57.14802",
+          "y": "-2.09454"
+        }
+      ]
+    },
+    "geographicSubAddress": [
+      {
+        "buildingName": "",
+        "subBuilding": "",
+        "subStreet": "",
+        "subLocality": "",
+        "@type": "BtGeographicSubAddress"
+      }
+    ]
+  }
+]

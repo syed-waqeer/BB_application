@@ -1,0 +1,109 @@
+{
+  "_note": "ASSUMED BB content (see QUESTIONS.txt, BB section).",
+  "maxUsersBySize": {
+    "1-10": 10,
+    "11+": 999
+  },
+  "defaultPackageQuantities": {
+    "Essential": 1,
+    "Enhanced": 0,
+    "Pro": 0
+  },
+  "vatRate": 0.2,
+  "internationalBundles": [
+    {
+      "id": "100",
+      "label": "100 minutes",
+      "monthly": 10
+    },
+    {
+      "id": "500",
+      "label": "500 minutes",
+      "monthly": 40
+    },
+    {
+      "id": "1000",
+      "label": "1000 minutes",
+      "monthly": 75
+    }
+  ],
+  "areaCodes": {
+    "_why": "Only LLANDRINDOD WELLS (01597) is captured. The rest are real UK area codes added so the list can be searched.",
+    "list": [
+      "ABERDEEN (01224)",
+      "BELFAST (028)",
+      "BIRMINGHAM (0121)",
+      "BRISTOL (0117)",
+      "CARDIFF (029)",
+      "EDINBURGH (0131)",
+      "GLASGOW (0141)",
+      "LEEDS (0113)",
+      "LIVERPOOL (0151)",
+      "LLANDRINDOD WELLS (01597)",
+      "LONDON (020)",
+      "MANCHESTER (0161)",
+      "NOTTINGHAM (0115)",
+      "SHEFFIELD (0114)"
+    ]
+  },
+  "businessTypes": [
+    "Sole trader",
+    "Limited company",
+    "Partnership",
+    "Other"
+  ],
+  "titles": [
+    "Mr.",
+    "Mrs.",
+    "Miss",
+    "Ms.",
+    "Mx.",
+    "Dr."
+  ],
+  "addOnEligibility": {
+    "_why": "ASSUMED: all broadband add-ons available on every plan.",
+    "Static IP (1 address)": [
+      "Essential",
+      "Enhanced",
+      "Pro"
+    ],
+    "Static IP (5 addresses)": [
+      "Essential",
+      "Enhanced",
+      "Pro"
+    ],
+    "Hybrid Backup": [
+      "Essential",
+      "Enhanced",
+      "Pro"
+    ],
+    "Complete Wi-Fi Plus": [
+      "Essential",
+      "Enhanced",
+      "Pro"
+    ],
+    "Wi-Fi Security Controls": [
+      "Essential",
+      "Enhanced",
+      "Pro"
+    ],
+    "Prompt Care": [
+      "Essential",
+      "Enhanced",
+      "Pro"
+    ]
+  },
+  "addOnCards": {},
+  "faqAnswers": {
+    "What are the annual price rises?": "Each year on 1 April, your monthly broadband + digital line price goes up by £4 per user (ex VAT).",
+    "What is Full Fibre?": "Full Fibre runs fibre-optic cable all the way to your premises for faster, more reliable speeds.",
+    "What is a static IP address?": "A fixed IP address so you can reach your servers, CCTV or VPN remotely.",
+    "What is Hybrid Backup?": "If your broadband drops, your hub switches to EE 4G automatically so you stay online."
+  },
+  "appDescriptions": {
+    "Webex Softphone": "Make and receive business calls on your mobile or laptop.",
+    "Webex Basic": "Instant messaging, screen sharing and meetings for up to 100 people (40 mins max).",
+    "Call Analytics": "Business-wide call data and reports.",
+    "Call Recording": "Record calls for training and compliance."
+  }
+}

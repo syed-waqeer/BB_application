@@ -1,0 +1,149 @@
+[
+  {
+    "id": "BB-SP20AX-001",
+    "addressVerificationNeeded": false,
+    "uprn": "",
+    "addressSource": "ROBT",
+    "streetNr": "1, Lady Benson Almshouses",
+    "streetName": "King Street",
+    "postcode": "SP2 0AX",
+    "locality": "Wilton",
+    "city": "Salisbury",
+    "country": "United Kingdom",
+    "county": "",
+    "geographicSubAddress": [
+      {
+        "buildingName": "Lady Benson Almshouses",
+        "subBuilding": "",
+        "subStreet": "",
+        "subLocality": ""
+      }
+    ]
+  },
+  {
+    "id": "BB-SP20AX-002",
+    "addressVerificationNeeded": false,
+    "uprn": "",
+    "addressSource": "ROBT",
+    "streetNr": "18",
+    "streetName": "King Street",
+    "postcode": "SP2 0AX",
+    "locality": "Wilton",
+    "city": "Salisbury",
+    "country": "United Kingdom",
+    "county": "",
+    "geographicSubAddress": [
+      {
+        "buildingName": "",
+        "subBuilding": "",
+        "subStreet": "",
+        "subLocality": ""
+      }
+    ]
+  },
+  {
+    "id": "BB-SP20AX-003",
+    "addressVerificationNeeded": false,
+    "uprn": "",
+    "addressSource": "ROBT",
+    "streetNr": "20",
+    "streetName": "King Street",
+    "postcode": "SP2 0AX",
+    "locality": "Wilton",
+    "city": "Salisbury",
+    "country": "United Kingdom",
+    "county": "",
+    "geographicSubAddress": [
+      {
+        "buildingName": "",
+        "subBuilding": "",
+        "subStreet": "",
+        "subLocality": ""
+      }
+    ]
+  },
+  {
+    "id": "BB-SP20AX-004",
+    "addressVerificationNeeded": false,
+    "uprn": "",
+    "addressSource": "ROBT",
+    "streetNr": "22",
+    "streetName": "King Street",
+    "postcode": "SP2 0AX",
+    "locality": "Wilton",
+    "city": "Salisbury",
+    "country": "United Kingdom",
+    "county": "",
+    "geographicSubAddress": [
+      {
+        "buildingName": "",
+        "subBuilding": "",
+        "subStreet": "",
+        "subLocality": ""
+      }
+    ]
+  },
+  {
+    "id": "BB-SP20AX-005",
+    "addressVerificationNeeded": false,
+    "uprn": "",
+    "addressSource": "ROBT",
+    "streetNr": "24",
+    "streetName": "King Street",
+    "postcode": "SP2 0AX",
+    "locality": "Wilton",
+    "city": "Salisbury",
+    "country": "United Kingdom",
+    "county": "",
+    "geographicSubAddress": [
+      {
+        "buildingName": "",
+        "subBuilding": "",
+        "subStreet": "",
+        "subLocality": ""
+      }
+    ]
+  },
+  {
+    "id": "BB-SP20AX-006",
+    "addressVerificationNeeded": false,
+    "uprn": "",
+    "addressSource": "ROBT",
+    "streetNr": "26",
+    "streetName": "King Street",
+    "postcode": "SP2 0AX",
+    "locality": "Wilton",
+    "city": "Salisbury",
+    "country": "United Kingdom",
+    "county": "",
+    "geographicSubAddress": [
+      {
+        "buildingName": "",
+        "subBuilding": "",
+        "subStreet": "",
+        "subLocality": ""
+      }
+    ]
+  },
+  {
+    "id": "BB-SP20AX-007",
+    "addressVerificationNeeded": false,
+    "uprn": "",
+    "addressSource": "ROBT",
+    "streetNr": "28",
+    "streetName": "King Street",
+    "postcode": "SP2 0AX",
+    "locality": "Wilton",
+    "city": "Salisbury",
+    "country": "United Kingdom",
+    "county": "",
+    "geographicSubAddress": [
+      {
+        "buildingName": "",
+        "subBuilding": "",
+        "subStreet": "",
+        "subLocality": ""
+      }
+    ]
+  }
+]

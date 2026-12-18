@@ -1,0 +1,419 @@
+openapi: 3.0.2
+info:
+  title: external-salesforce-contentVersion-api-v54.0
+  description: Provides functions to upload file against particular case record.
+  version: '0.4'
+servers:
+  - url: https://api.business.bt.com//external/salesforce/v64.0/contentVersion
+    description: Production
+paths:
+  /:
+    post:
+      summary: Upload case details
+      operationId: postContentVersion
+      description: >-
+        <p>Provides functions to upload case details.</p>
+
+        <details> <summary><b>Sandbox responses</b></summary> <p>This API is not
+        deployed to sandbox.</p> </details>
+      x-codeSamples:
+        - lang: Shell
+          label: cURL
+          source: >
+            curl -XPOST
+
+            -H "APIGW-Tracking-Header: 96bb97fa-b941-46bb-8c4e-86c616c28a13"
+
+            -H "Authorization: Bearer SZrYQsmi9tvGj1XwmKr5lXD4dpXY"
+
+            -H "Content-Type: application/json"
+
+            https://api.business.bt.com//external/salesforce/v64.0/contentVersion/
+
+            {"Title":"infy_PartnerCivicAddresses_12123123","PathOnClient":"infy_PartnerCivicAddresses_12123123.csv","ContentLocation":"S","FirstPublishLocationId":"5008E00000L16f8QAB","VersionData":"Q2l2aWMgQWRkcmVzcyBJZCxDb3VudHJ5LEhvdXNlTnVtYmVyLEhvdXNlIE51bWJlciBTdWZmaXgsUHJlIERpcmVjdGlvbmFsLFN0cmVldCBOYW1lLFN0cmVldCBTdWZmaXgsUG9zdCBEaXJlY3Rpb25hbCxTdGF0ZSBPciBQcm92aW5jZSxDb3VudHkgT3IgRGlzdHJpY3QsQ2l0eSBPciBUb3duLENpdHkgT3IgVG93biBBbGlhcyxQb3N0YWwgT3IgWmlwIENvZGUsQ2l2aWMgQWRkcmVzcyBEZXNjcmlwdGlvbixDb21wYW55IE5hbWUsQ29tcGFueWlkLERlZmF1bHQgTG9jYXRpb24sVmFsaWRhdGlvbiBTdGF0dXMsTG9jYXRpb24gSWQsTG9jYXRpb24gRGVzY3JpcHRpb24sQWRkaXRpb25hbCBJbmZvLElzIERlZmF1bHQgTG9jYXRpb24sUmVnaW9uLA0KIjAzMTRiZWEwLWJlZDctMTFlYy1hOWY2LWQxYzdiZmU4N2Y1YiIsIkFVIiwiMjMiLCIiLCIiLCJTaGFmc3RvbiBBdmVudWUiLCIiLCIiLCJRdWVlbnNsYW5kIiwiQVUiLCJCcmlzYmFuZSIsIiIsIjQxNjkiLCJBdXN0cmFsaWEgTWFyaW5lIGxpbmUiLCJLYW5lX1dpbGx1IiwiIiwiOTRiZWQ2MTMtYTNkNC00OTZjLWI4OTItMDY2NjdmZjJmM2I5IiwiVmFsaWRhdGVkIiwiOTRiZWQ2MTMtYTNkNC00OTZjLWI4OTItMDY2NjdmZjJmM2I5IiwiQXVzdHJhbGlhIE1hcmluZSBsaW5lIiwiIiwidHJ1ZSIsIkFQQUMiLA0KIjFlMDJmODgwLWJlZDctMTFlYy1hOWY2LWQxYzdiZmU4N2Y1YiIsIkFVIiwiMjMiLCIiLCIiLCJXZXRoZXJieSBSb2FkIiwiIiwiIiwiVmljdG9yaWEiLCJBVSIsIk1lbGJvdXJuZSIsIiIsIjMxMDgiLCJBdXN0cmFsaWEgRE9OQ0FTVEVSIGxha2UgdmlldyIsIkthbmVfV2lsbHUiLCIiLCJjMzIzZmM3Yy1lYTcyLTRiNWItYTdjOS0zZGRjZjBlNTg4N2MiLCJWYWxpZGF0ZWQiLCJjMzIzZmM3Yy1lYTcyLTRiNWItYTdjOS0zZGRjZjBlNTg4N2MiLCJBdXN0cmFsaWEgRE9OQ0FTVEVSIGxha2UgdmlldyIsIiIsInRydWUiLCJBUEFDIiwNCiJmMTE2MjllMC1jYjcwLTExZWMtYjE3OS1hNzcwNjE2NTVmYWMiLCJBVSIsIjIzIiwiIiwiIiwiQm91bmRhcnkgUm9hZCIsIiIsIiIsIlZpY3RvcmlhIiwiQVUiLCJNZWxib3VybmUiLCIiLCIzMTk1IiwiQXVzdHJhbGlhLCBNQ0cgYmlnZ2VzdCBzdGFkaXVtIiwiS2FuZV9XaWxsdSIsIiIsIjY3NTkyZGI4LTI0N2ItNDE4Ny1hZTViLWNiYWFlN2FmMzdkMSIsIlZhbGlkYXRlZCIsIjY3NTkyZGI4LTI0N2ItNDE4Ny1hZTViLWNiYWFlN2FmMzdkMSIsIkF1c3RyYWxpYSwgTUNHIGJpZ2dlc3Qgc3RhZGl1bSIsIiIsInRydWUiLCJBUEFDIiwNCiIxNjU3Zjk5MC1jYjcxLTExZWMtYjE3OS1hNzcwNjE2NTVmYWMiLCJBVSIsIjIzIiwiIiwiIiwiTWlkZGxlYm9yb3VnaCBSb2FkIiwiIiwiIiwiVmljdG9yaWEiLCJBVSIsIk1lbGJvdXJuZSIsIiIsIjMxMjUiLCJBdXN0cmFsaWEsIFdvb2RsYW5kIFN0b3JlOTkiLCJLYW5lX1dpbGx1IiwiIiwiYWY2MzJhNjQtMjAyYy00ZWRjLWFkNDUtZTdjMjM2NjgzMGM5IiwiVmFsaWRhdGVkIiwiYWY2MzJhNjQtMjAyYy00ZWRjLWFkNDUtZTdjMjM2NjgzMGM5IiwiQXVzdHJhbGlhLCBXb29kbGFuZCBTdG9yZTk5IiwiIiwidHJ1ZSIsIkFQQUMiLA0KIjcwOGE3ZDcwLWNiNzEtMTFlYy1iMTc5LWE3NzA2MTY1NWZhYyIsIkRLIiwiMjMiLCIiLCIiLCJWZWpsZXZlaiIsIiIsIiIsIkNlbnRyYWwgSnV0bGFuZCIsIkRLIiwiSnVlbHNtaW5kZSIsIiIsIjcxMzAiLCJEZW5tYXJrLCBNeXN0ZXJpb3VzIFZpa2luZ3MiLCJLYW5lX1dpbGx1IiwiIiwiNjY0NDUyMDMtNWViNi00NWY3LWJjMDktMTljNGY4YjNlMmM0IiwiVmFsaWRhdGVkIiwiNjY0NDUyMDMtNWViNi00NWY3LWJjMDktMTljNGY4YjNlMmM0IiwiRGVubWFyaywgTXlzdGVyaW91cyBWaWtpbmdzIiwiIiwidHJ1ZSIsIkVNRUEiLA0KImQyODgwYjAwLWNkMzMtMTFlYy1iNjMzLTU5ZTk5MmI1YmU5YSIsIkNBIiwiU3RyZWV0IG51bWJlcl82IiwiIiwiIiwiU3RyZWV0IG5hbWVfNiIsIiIsIiIsIlBFIiwiQ0EiLCJDaXR5XzYiLCIiLCI0MDA3MDIiLCJDYW5hZGEgLSBBTUVSSUNBUyBSZWdpb24iLCJLYW5lX1dpbGx1IiwiIiwiODFhOTAxZjgtYTkwOS00MzJkLWFiNGYtMTNmMGM2NzFjN2YxIiwiVmFsaWRhdGVkIiwiODFhOTAxZjgtYTkwOS00MzJkLWFiNGYtMTNmMGM2NzFjN2YxIiwiQ2FuYWRhIC0gQU1FUklDQVMgUmVnaW9uIiwiIiwidHJ1ZSIsIkFtZXJpY2FzIiwNCiIwNDc5YTEwMC1kMmJiLTExZWMtOGY3Yi03NTU2YWQxMTUzZTQiLCJGUiIsIjMzQiIsIiIsIiIsIkltcGFzc2UgMzMgUnVlIEplaGFuIEZvdXF1ZXQiLCIiLCIiLCJDZW50cmUtVmFsIGRlIExvaXJlIiwiRlIiLCJUb3VycyIsIiIsIjM3MDAwIiwiRnJhbmNlIC0gQWlycG9ydCB2aWV3IiwiS2FuZV9XaWxsdSIsIiIsIjRmYmY3Y2E5LTU3N2QtNGI2Yi04NzFjLWNjYmVmMmNjYTgxYiIsIlZhbGlkYXRlZCIsIjRmYmY3Y2E5LTU3N2QtNGI2Yi04NzFjLWNjYmVmMmNjYTgxYiIsIkZyYW5jZSAtIEFpcnBvcnQgdmlldyIsIiIsInRydWUiLCJFTUVBIiwNCiI4YTJhNTdhMC1kMmJmLTExZWMtOGY3Yi03NTU2YWQxMTUzZTQiLCJVUyIsIlN0cmVldCBudW1fVVMiLCIiLCIiLCJTdHJlZXQgbmFtZV9VUyIsIiIsIiIsIkZMIiwiVVMiLCJDaXR5X1VTIiwiIiwiWmlwX1VTIiwiVVMgLSBBaXJwb3J0IHZpZXciLCJLYW5lX1dpbGx1IiwiIiwiNDFiNTkzMWUtMzM2NC00ZDllLTlkMzgtYjU2ZjkzMzVkMjRkIiwiVmFsaWRhdGVkIiwiNDFiNTkzMWUtMzM2NC00ZDllLTlkMzgtYjU2ZjkzMzVkMjRkIiwiVVMgLSBBaXJwb3J0IHZpZXciLCIiLCJ0cnVlIiwiQW1lcmljYXMiLA0KIjA0MjIzOTEwLWQ2NjctMTFlYy04Njc2LTA1NDdkOGMwM2Y1YiIsIkNBIiwiMTEyMjMzIiwiIiwiIiwiZ2F0ZXdheSIsIiIsIiIsIk5TIiwiQ0EiLCJwaW5rY2l0eSIsIiIsIjU2NTY1NiIsIkNhbmRhIC0gc3RyZWV0MiIsIkthbmVfV2lsbHUiLCIiLCI5MTViN2M1YS05MDZhLTQ4M2EtOWU2Ny02MDdkYmFiYWE3M2QiLCJWYWxpZGF0ZWQiLCI5MTViN2M1YS05MDZhLTQ4M2EtOWU2Ny02MDdkYmFiYWE3M2QiLCJDYW5kYSAtIHN0cmVldDIiLCIiLCJ0cnVlIiwiQW1lcmljYXMiLA0KIjI5ZGIzNDkwLWQ2NjctMTFlYy04Njc2LTA1NDdkOGMwM2Y1YiIsIkNBIiwiMTAyMyIsIiIsIiIsImJ1Y2tpbmdoYW0iLCIiLCIiLCJPTiIsIkNBIiwic29rb3ZpYSIsIiIsIjEyMzQ1IiwiQ2FuYWRhIHN0cmVldCAzIiwiS2FuZV9XaWxsdSIsIiIsImFjOWQxMDc3LWQ3NWMtNGM5Mi1iYjk5LWMzZTFiZGEwYmZkZiIsIlZhbGlkYXRlZCIsImFjOWQxMDc3LWQ3NWMtNGM5Mi1iYjk5LWMzZTFiZGEwYmZkZiIsIkNhbmFkYSBzdHJlZXQgMyIsIiIsInRydWUiLCJBbWVyaWNhcyIsDQoiNzBlYTBkYTAtZDY2OS0xMWVjLTg2NzYtMDU0N2Q4YzAzZjViIiwiVVMiLCI4OTA5OCIsIiIsIiIsImxhbWNoZXN0ZXIiLCIiLCIiLCJBWiIsIlVTIiwia2FuYWJhbiIsIiIsIjMzMzMiLCJBbWVyaWNhIFN0cmVldCAyIiwiS2FuZV9XaWxsdSIsIiIsImIyODg1Y2I0LWI0NmItNDkyZS04YjhlLTdlZDhjN2IzMjVmNyIsIlZhbGlkYXRlZCIsImIyODg1Y2I0LWI0NmItNDkyZS04YjhlLTdlZDhjN2IzMjVmNyIsIkFtZXJpY2EgU3RyZWV0IDIiLCIiLCJ0cnVlIiwiQW1lcmljYXMiLA0KIjkzMzQyMTIwLWQ2NjktMTFlYy04Njc2LTA1NDdkOGMwM2Y1YiIsIlVTIiwiNTEwNyIsIiIsIiIsIm1vbnR5IHJvYWQiLCIiLCIiLCJGTCIsIlVTIiwidmVuaWNlIiwiIiwiNTY3OCIsIkFtZXJpY2EgU3RyZWV0IDMiLCJLYW5lX1dpbGx1IiwiIiwiNjk2MDY5N2UtMzUwYy00ZmNlLWJlMTktNTU4NDU2ZmFhMzFmIiwiVmFsaWRhdGVkIiwiNjk2MDY5N2UtMzUwYy00ZmNlLWJlMTktNTU4NDU2ZmFhMzFmIiwiQW1lcmljYSBTdHJlZXQgMyIsIiIsInRydWUiLCJBbWVyaWNhcyIsDQoiYTkwZWMzYjAtZDY2OS0xMWVjLTg2NzYtMDU0N2Q4YzAzZjViIiwiREUiLCIzMSIsIiIsIiIsIlN0cmHDn2UgMzEiLCIiLCIiLCJCZXJsaW4iLCJERSIsIkJlcmxpbiIsIiIsIjEzMTI5IiwiR2VybWFueSBzdHJlZXQgMSIsIkthbmVfV2lsbHUiLCIiLCIyZDBiMjk3Yi0zNDliLTQwYjUtYWM2NC1jNDBmMGE2Y2VmODEiLCJWYWxpZGF0ZWQiLCIyZDBiMjk3Yi0zNDliLTQwYjUtYWM2NC1jNDBmMGE2Y2VmODEiLCJHZXJtYW55IHN0cmVldCAxIiwiIiwidHJ1ZSIsIkVNRUEiLA0KImMyYjg5NmIwLWQ2NjktMTFlYy04Njc2LTA1NDdkOGMwM2Y1YiIsIkRFIiwiMTUiLCIiLCIiLCJGbHVyIDE1IiwiIiwiIiwiQnJhbmRlbmJ1cmciLCJERSIsIkxhdWNoaGFtbWVyIiwiIiwiMDE5NzkiLCJHZXJtYW55IHN0cmVldCAyIiwiS2FuZV9XaWxsdSIsIiIsImNlNWM0ZDJhLWJmMzktNGMyYS05N2EyLWU4ZmJhZWY2MzM1MiIsIlZhbGlkYXRlZCIsImNlNWM0ZDJhLWJmMzktNGMyYS05N2EyLWU4ZmJhZWY2MzM1MiIsIkdlcm1hbnkgc3RyZWV0IDIiLCIiLCJ0cnVlIiwiRU1FQSIsDQoiZDllZTVjNzAtZDY2OS0xMWVjLTg2NzYtMDU0N2Q4YzAzZjViIiwiREUiLCIyMiIsIiIsIiIsIlp1bSBTY2h1cHBlbiAyMiIsIiIsIiIsIkJyZW1lbiIsIkRFIiwiQnJlbWVuIiwiIiwiMjgxOTciLCJHZXJtYW55IHN0cmVldCAzIiwiS2FuZV9XaWxsdSIsIiIsIjU0ZDM3OTMwLWRhODYtNDVhYy04YWQxLTM5NjMyYzQxYmJjMiIsIlZhbGlkYXRlZCIsIjU0ZDM3OTMwLWRhODYtNDVhYy04YWQxLTM5NjMyYzQxYmJjMiIsIkdlcm1hbnkgc3RyZWV0IDMiLCIiLCJ0cnVlIiwiRU1FQSIsDQoiNTRlMjQwYzAtZDgwNi0xMWVjLWIwYTItNTM4MTk4OGM3NTQ1IiwiR0IiLCIxMCIsIiIsIiIsIkhvcnRvbiBSb2FkIiwiIiwiIiwiRU5HIiwiR0IiLCJTdGFpbmVzLXVwb24tVGhhbWVzIiwiIiwiVFcxOSA2QVEiLCJVSyBVbml0ZWQgS29uZ2RvbSIsIkthbmVXaWxsdSIsIiIsIjM5YmMxZjY4LTA2ZGMtNGM0OS04ZmIxLTNjZjZlYWIxYTRmMiIsIlZhbGlkYXRlZCIsIjM5YmMxZjY4LTA2ZGMtNGM0OS04ZmIxLTNjZjZlYWIxYTRmMiIsIlVLIFVuaXRlZCBLb25nZG9tIiwiIiwidHJ1ZSIsIkVNRUEiLA0KIjdhMmE3OTEwLWQ4MDYtMTFlYy1iMGEyLTUzODE5ODhjNzU0NSIsIkdCIiwiNCIsIiIsIiIsIkFzdG9uIENsb3NlIiwiIiwiIiwiRU5HIiwiR0IiLCJBc2h0ZWFkIiwiIiwiS1QyMSAyTFEiLCJVSyAtIEFzdG9uIE1hcnRpbiAtIEYxIiwiS2FuZVdpbGx1IiwiIiwiYjY2NTIzNzItOWQxNi00MzYzLWFjOGYtYjQxYzgxYThkNTk1IiwiVmFsaWRhdGVkIiwiYjY2NTIzNzItOWQxNi00MzYzLWFjOGYtYjQxYzgxYThkNTk1IiwiVUsgLSBBc3RvbiBNYXJ0aW4gLSBGMSIsIiIsInRydWUiLCJFTUVBIiwNCg=="}
+      security:
+        - OAuth2: []
+      parameters:
+        - $ref: '#/components/parameters/APIGWTrackingHeader'
+        - $ref: '#/components/parameters/JSONContentType'
+      requestBody:
+        $ref: '#/components/requestBodies/postContentVersionRequest'
+      responses:
+        '200':
+          description: |
+            <p>OK</p>
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/postContentVersionResponse'
+              example:
+                id: 068Vd000006V8RCIA0
+                success: true
+                errors: []
+        '400':
+          description: >
+            Bad Request
+
+            | Code | Message | Description |
+
+            | ---- | ------- | ----------- |
+
+            | 21 | Missing body | This resource requires a body to be provided
+            in the request. |
+
+            | 22 | Invalid body | The body of the request does not conform to a
+            standard and cannot be parsed. |
+
+            | 25 | Missing header: \<parameter\> | The indicated parameter is
+            missing from the request header. |
+
+            | 26 | Invalid header value: \<parameter\> | The indicated parameter
+            in the request header is not recognised. |
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/failureResponse'
+                  - $ref: '#/components/schemas/failureBody'
+              examples:
+                APIGW error:
+                  value:
+                    code: '25'
+                    message: 'Missing header: <parameter>'
+                Backend error:
+                  value:
+                    - fields:
+                        - Id
+                      message: >-
+                        Account ID: id value of incorrect type:
+                        001900K0001pPuOAAU
+                      errorCode: MALFORMED_ID
+          headers:
+            APIGW-Exception:
+              $ref: '#/components/headers/ExceptionOptional'
+            APIGW-Exception-Code:
+              $ref: '#/components/headers/ExceptionCodeOptional'
+            APIGW-Exception-System:
+              $ref: '#/components/headers/ExceptionSystemOptional'
+            Content-Type:
+              $ref: '#/components/headers/ContentTypeOptional'
+        '401':
+          $ref: '#/components/responses/APIGWUnauthorized'
+        '403':
+          $ref: '#/components/responses/APIGWAccessDenied'
+        '405':
+          $ref: '#/components/responses/APIGWMethodNotAllowed'
+        '415':
+          $ref: '#/components/responses/APIGWUnsupportedType'
+        '429':
+          $ref: '#/components/responses/APIGWTooManyRequests_80'
+        '500':
+          $ref: '#/components/responses/APIGWInternalError'
+components:
+  securitySchemes:
+    OAuth2:
+      type: oauth2
+      description: This API requires [OAuth API](/node/360) validation.
+      flows:
+        clientCredentials:
+          tokenUrl: >-
+            https://api.platform.bt.com/oauth/accesstoken?grant_type=client_credentials
+          scopes: {}
+  parameters:
+    APIGWTrackingHeader:
+      name: APIGW-Tracking-Header
+      in: header
+      required: true
+      description: >-
+        A unique reference used to track the transaction end to end. The
+        recommended format is UUID (a 36-character alphanumeric string
+        "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX").
+      schema:
+        type: string
+        example: 96bb97fa-b941-46bb-8c4e-86c616c28a13
+        pattern: ^[\w.~:@-]{1,255}$
+    JSONContentType:
+      name: Content-Type
+      in: header
+      description: The only supported format for the request body is 'application/json'.
+      required: true
+      schema:
+        type: string
+        example: application/json
+  schemas:
+    postContentVersionRequest:
+      type: object
+      properties:
+        Title:
+          type: string
+          description: Used to identify file name.
+        PathOnClient:
+          type: string
+          description: Used to identify file type.
+        ContentLocation:
+          type: string
+          description: Location of the content.
+        FirstPublishLocationId:
+          type: string
+          description: 18 character case record ID.
+        VersionData:
+          type: string
+          description: >-
+            Base64 encoded data, any special characters within plain text in the
+            content field must be escaped.
+    postContentVersionResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Represents ID.
+        success:
+          type: boolean
+          description: Represents success or failure.
+        errors:
+          type: array
+          description: Indicates the list of errors.
+    failureResponse:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          description: Represents the error code.
+        message:
+          type: string
+          description: Represents the error message.
+    failureBody:
+      type: array
+      description: Indicates the list of objects.
+      items:
+        type: object
+        properties:
+          fields:
+            type: array
+            description: Represents response parameters.
+            items:
+              type: string
+          message:
+            type: string
+            description: Represents backend error message.
+          errorCode:
+            type: string
+            description: Represents backend error code.
+  requestBodies:
+    postContentVersionRequest:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/postContentVersionRequest'
+          example:
+            Title: infy_PartnerCivicAddresses_12123123
+            PathOnClient: infy_PartnerCivicAddresses_12123123.csv
+            ContentLocation: S
+            FirstPublishLocationId: 5008E00000L16f8QAB
+            VersionData: >-
+              Q2l2aWMgQWRkcmVzcyBJZCxDb3VudHJ5LEhvdXNlTnVtYmVyLEhvdXNlIE51bWJlciBTdWZmaXgsUHJlIERpcmVjdGlvbmFsLFN0cmVldCBOYW1lLFN0cmVldCBTdWZmaXgsUG9zdCBEaXJlY3Rpb25hbCxTdGF0ZSBPciBQcm92aW5jZSxDb3VudHkgT3IgRGlzdHJpY3QsQ2l0eSBPciBUb3duLENpdHkgT3IgVG93biBBbGlhcyxQb3N0YWwgT3IgWmlwIENvZGUsQ2l2aWMgQWRkcmVzcyBEZXNjcmlwdGlvbixDb21wYW55IE5hbWUsQ29tcGFueWlkLERlZmF1bHQgTG9jYXRpb24sVmFsaWRhdGlvbiBTdGF0dXMsTG9jYXRpb24gSWQsTG9jYXRpb24gRGVzY3JpcHRpb24sQWRkaXRpb25hbCBJbmZvLElzIERlZmF1bHQgTG9jYXRpb24sUmVnaW9uLA0KIjAzMTRiZWEwLWJlZDctMTFlYy1hOWY2LWQxYzdiZmU4N2Y1YiIsIkFVIiwiMjMiLCIiLCIiLCJTaGFmc3RvbiBBdmVudWUiLCIiLCIiLCJRdWVlbnNsYW5kIiwiQVUiLCJCcmlzYmFuZSIsIiIsIjQxNjkiLCJBdXN0cmFsaWEgTWFyaW5lIGxpbmUiLCJLYW5lX1dpbGx1IiwiIiwiOTRiZWQ2MTMtYTNkNC00OTZjLWI4OTItMDY2NjdmZjJmM2I5IiwiVmFsaWRhdGVkIiwiOTRiZWQ2MTMtYTNkNC00OTZjLWI4OTItMDY2NjdmZjJmM2I5IiwiQXVzdHJhbGlhIE1hcmluZSBsaW5lIiwiIiwidHJ1ZSIsIkFQQUMiLA0KIjFlMDJmODgwLWJlZDctMTFlYy1hOWY2LWQxYzdiZmU4N2Y1YiIsIkFVIiwiMjMiLCIiLCIiLCJXZXRoZXJieSBSb2FkIiwiIiwiIiwiVmljdG9yaWEiLCJBVSIsIk1lbGJvdXJuZSIsIiIsIjMxMDgiLCJBdXN0cmFsaWEgRE9OQ0FTVEVSIGxha2UgdmlldyIsIkthbmVfV2lsbHUiLCIiLCJjMzIzZmM3Yy1lYTcyLTRiNWItYTdjOS0zZGRjZjBlNTg4N2MiLCJWYWxpZGF0ZWQiLCJjMzIzZmM3Yy1lYTcyLTRiNWItYTdjOS0zZGRjZjBlNTg4N2MiLCJBdXN0cmFsaWEgRE9OQ0FTVEVSIGxha2UgdmlldyIsIiIsInRydWUiLCJBUEFDIiwNCiJmMTE2MjllMC1jYjcwLTExZWMtYjE3OS1hNzcwNjE2NTVmYWMiLCJBVSIsIjIzIiwiIiwiIiwiQm91bmRhcnkgUm9hZCIsIiIsIiIsIlZpY3RvcmlhIiwiQVUiLCJNZWxib3VybmUiLCIiLCIzMTk1IiwiQXVzdHJhbGlhLCBNQ0cgYmlnZ2VzdCBzdGFkaXVtIiwiS2FuZV9XaWxsdSIsIiIsIjY3NTkyZGI4LTI0N2ItNDE4Ny1hZTViLWNiYWFlN2FmMzdkMSIsIlZhbGlkYXRlZCIsIjY3NTkyZGI4LTI0N2ItNDE4Ny1hZTViLWNiYWFlN2FmMzdkMSIsIkF1c3RyYWxpYSwgTUNHIGJpZ2dlc3Qgc3RhZGl1bSIsIiIsInRydWUiLCJBUEFDIiwNCiIxNjU3Zjk5MC1jYjcxLTExZWMtYjE3OS1hNzcwNjE2NTVmYWMiLCJBVSIsIjIzIiwiIiwiIiwiTWlkZGxlYm9yb3VnaCBSb2FkIiwiIiwiIiwiVmljdG9yaWEiLCJBVSIsIk1lbGJvdXJuZSIsIiIsIjMxMjUiLCJBdXN0cmFsaWEsIFdvb2RsYW5kIFN0b3JlOTkiLCJLYW5lX1dpbGx1IiwiIiwiYWY2MzJhNjQtMjAyYy00ZWRjLWFkNDUtZTdjMjM2NjgzMGM5IiwiVmFsaWRhdGVkIiwiYWY2MzJhNjQtMjAyYy00ZWRjLWFkNDUtZTdjMjM2NjgzMGM5IiwiQXVzdHJhbGlhLCBXb29kbGFuZCBTdG9yZTk5IiwiIiwidHJ1ZSIsIkFQQUMiLA0KIjcwOGE3ZDcwLWNiNzEtMTFlYy1iMTc5LWE3NzA2MTY1NWZhYyIsIkRLIiwiMjMiLCIiLCIiLCJWZWpsZXZlaiIsIiIsIiIsIkNlbnRyYWwgSnV0bGFuZCIsIkRLIiwiSnVlbHNtaW5kZSIsIiIsIjcxMzAiLCJEZW5tYXJrLCBNeXN0ZXJpb3VzIFZpa2luZ3MiLCJLYW5lX1dpbGx1IiwiIiwiNjY0NDUyMDMtNWViNi00NWY3LWJjMDktMTljNGY4YjNlMmM0IiwiVmFsaWRhdGVkIiwiNjY0NDUyMDMtNWViNi00NWY3LWJjMDktMTljNGY4YjNlMmM0IiwiRGVubWFyaywgTXlzdGVyaW91cyBWaWtpbmdzIiwiIiwidHJ1ZSIsIkVNRUEiLA0KImQyODgwYjAwLWNkMzMtMTFlYy1iNjMzLTU5ZTk5MmI1YmU5YSIsIkNBIiwiU3RyZWV0IG51bWJlcl82IiwiIiwiIiwiU3RyZWV0IG5hbWVfNiIsIiIsIiIsIlBFIiwiQ0EiLCJDaXR5XzYiLCIiLCI0MDA3MDIiLCJDYW5hZGEgLSBBTUVSSUNBUyBSZWdpb24iLCJLYW5lX1dpbGx1IiwiIiwiODFhOTAxZjgtYTkwOS00MzJkLWFiNGYtMTNmMGM2NzFjN2YxIiwiVmFsaWRhdGVkIiwiODFhOTAxZjgtYTkwOS00MzJkLWFiNGYtMTNmMGM2NzFjN2YxIiwiQ2FuYWRhIC0gQU1FUklDQVMgUmVnaW9uIiwiIiwidHJ1ZSIsIkFtZXJpY2FzIiwNCiIwNDc5YTEwMC1kMmJiLTExZWMtOGY3Yi03NTU2YWQxMTUzZTQiLCJGUiIsIjMzQiIsIiIsIiIsIkltcGFzc2UgMzMgUnVlIEplaGFuIEZvdXF1ZXQiLCIiLCIiLCJDZW50cmUtVmFsIGRlIExvaXJlIiwiRlIiLCJUb3VycyIsIiIsIjM3MDAwIiwiRnJhbmNlIC0gQWlycG9ydCB2aWV3IiwiS2FuZV9XaWxsdSIsIiIsIjRmYmY3Y2E5LTU3N2QtNGI2Yi04NzFjLWNjYmVmMmNjYTgxYiIsIlZhbGlkYXRlZCIsIjRmYmY3Y2E5LTU3N2QtNGI2Yi04NzFjLWNjYmVmMmNjYTgxYiIsIkZyYW5jZSAtIEFpcnBvcnQgdmlldyIsIiIsInRydWUiLCJFTUVBIiwNCiI4YTJhNTdhMC1kMmJmLTExZWMtOGY3Yi03NTU2YWQxMTUzZTQiLCJVUyIsIlN0cmVldCBudW1fVVMiLCIiLCIiLCJTdHJlZXQgbmFtZV9VUyIsIiIsIiIsIkZMIiwiVVMiLCJDaXR5X1VTIiwiIiwiWmlwX1VTIiwiVVMgLSBBaXJwb3J0IHZpZXciLCJLYW5lX1dpbGx1IiwiIiwiNDFiNTkzMWUtMzM2NC00ZDllLTlkMzgtYjU2ZjkzMzVkMjRkIiwiVmFsaWRhdGVkIiwiNDFiNTkzMWUtMzM2NC00ZDllLTlkMzgtYjU2ZjkzMzVkMjRkIiwiVVMgLSBBaXJwb3J0IHZpZXciLCIiLCJ0cnVlIiwiQW1lcmljYXMiLA0KIjA0MjIzOTEwLWQ2NjctMTFlYy04Njc2LTA1NDdkOGMwM2Y1YiIsIkNBIiwiMTEyMjMzIiwiIiwiIiwiZ2F0ZXdheSIsIiIsIiIsIk5TIiwiQ0EiLCJwaW5rY2l0eSIsIiIsIjU2NTY1NiIsIkNhbmRhIC0gc3RyZWV0MiIsIkthbmVfV2lsbHUiLCIiLCI5MTViN2M1YS05MDZhLTQ4M2EtOWU2Ny02MDdkYmFiYWE3M2QiLCJWYWxpZGF0ZWQiLCI5MTViN2M1YS05MDZhLTQ4M2EtOWU2Ny02MDdkYmFiYWE3M2QiLCJDYW5kYSAtIHN0cmVldDIiLCIiLCJ0cnVlIiwiQW1lcmljYXMiLA0KIjI5ZGIzNDkwLWQ2NjctMTFlYy04Njc2LTA1NDdkOGMwM2Y1YiIsIkNBIiwiMTAyMyIsIiIsIiIsImJ1Y2tpbmdoYW0iLCIiLCIiLCJPTiIsIkNBIiwic29rb3ZpYSIsIiIsIjEyMzQ1IiwiQ2FuYWRhIHN0cmVldCAzIiwiS2FuZV9XaWxsdSIsIiIsImFjOWQxMDc3LWQ3NWMtNGM5Mi1iYjk5LWMzZTFiZGEwYmZkZiIsIlZhbGlkYXRlZCIsImFjOWQxMDc3LWQ3NWMtNGM5Mi1iYjk5LWMzZTFiZGEwYmZkZiIsIkNhbmFkYSBzdHJlZXQgMyIsIiIsInRydWUiLCJBbWVyaWNhcyIsDQoiNzBlYTBkYTAtZDY2OS0xMWVjLTg2NzYtMDU0N2Q4YzAzZjViIiwiVVMiLCI4OTA5OCIsIiIsIiIsImxhbWNoZXN0ZXIiLCIiLCIiLCJBWiIsIlVTIiwia2FuYWJhbiIsIiIsIjMzMzMiLCJBbWVyaWNhIFN0cmVldCAyIiwiS2FuZV9XaWxsdSIsIiIsImIyODg1Y2I0LWI0NmItNDkyZS04YjhlLTdlZDhjN2IzMjVmNyIsIlZhbGlkYXRlZCIsImIyODg1Y2I0LWI0NmItNDkyZS04YjhlLTdlZDhjN2IzMjVmNyIsIkFtZXJpY2EgU3RyZWV0IDIiLCIiLCJ0cnVlIiwiQW1lcmljYXMiLA0KIjkzMzQyMTIwLWQ2NjktMTFlYy04Njc2LTA1NDdkOGMwM2Y1YiIsIlVTIiwiNTEwNyIsIiIsIiIsIm1vbnR5IHJvYWQiLCIiLCIiLCJGTCIsIlVTIiwidmVuaWNlIiwiIiwiNTY3OCIsIkFtZXJpY2EgU3RyZWV0IDMiLCJLYW5lX1dpbGx1IiwiIiwiNjk2MDY5N2UtMzUwYy00ZmNlLWJlMTktNTU4NDU2ZmFhMzFmIiwiVmFsaWRhdGVkIiwiNjk2MDY5N2UtMzUwYy00ZmNlLWJlMTktNTU4NDU2ZmFhMzFmIiwiQW1lcmljYSBTdHJlZXQgMyIsIiIsInRydWUiLCJBbWVyaWNhcyIsDQoiYTkwZWMzYjAtZDY2OS0xMWVjLTg2NzYtMDU0N2Q4YzAzZjViIiwiREUiLCIzMSIsIiIsIiIsIlN0cmHDn2UgMzEiLCIiLCIiLCJCZXJsaW4iLCJERSIsIkJlcmxpbiIsIiIsIjEzMTI5IiwiR2VybWFueSBzdHJlZXQgMSIsIkthbmVfV2lsbHUiLCIiLCIyZDBiMjk3Yi0zNDliLTQwYjUtYWM2NC1jNDBmMGE2Y2VmODEiLCJWYWxpZGF0ZWQiLCIyZDBiMjk3Yi0zNDliLTQwYjUtYWM2NC1jNDBmMGE2Y2VmODEiLCJHZXJtYW55IHN0cmVldCAxIiwiIiwidHJ1ZSIsIkVNRUEiLA0KImMyYjg5NmIwLWQ2NjktMTFlYy04Njc2LTA1NDdkOGMwM2Y1YiIsIkRFIiwiMTUiLCIiLCIiLCJGbHVyIDE1IiwiIiwiIiwiQnJhbmRlbmJ1cmciLCJERSIsIkxhdWNoaGFtbWVyIiwiIiwiMDE5NzkiLCJHZXJtYW55IHN0cmVldCAyIiwiS2FuZV9XaWxsdSIsIiIsImNlNWM0ZDJhLWJmMzktNGMyYS05N2EyLWU4ZmJhZWY2MzM1MiIsIlZhbGlkYXRlZCIsImNlNWM0ZDJhLWJmMzktNGMyYS05N2EyLWU4ZmJhZWY2MzM1MiIsIkdlcm1hbnkgc3RyZWV0IDIiLCIiLCJ0cnVlIiwiRU1FQSIsDQoiZDllZTVjNzAtZDY2OS0xMWVjLTg2NzYtMDU0N2Q4YzAzZjViIiwiREUiLCIyMiIsIiIsIiIsIlp1bSBTY2h1cHBlbiAyMiIsIiIsIiIsIkJyZW1lbiIsIkRFIiwiQnJlbWVuIiwiIiwiMjgxOTciLCJHZXJtYW55IHN0cmVldCAzIiwiS2FuZV9XaWxsdSIsIiIsIjU0ZDM3OTMwLWRhODYtNDVhYy04YWQxLTM5NjMyYzQxYmJjMiIsIlZhbGlkYXRlZCIsIjU0ZDM3OTMwLWRhODYtNDVhYy04YWQxLTM5NjMyYzQxYmJjMiIsIkdlcm1hbnkgc3RyZWV0IDMiLCIiLCJ0cnVlIiwiRU1FQSIsDQoiNTRlMjQwYzAtZDgwNi0xMWVjLWIwYTItNTM4MTk4OGM3NTQ1IiwiR0IiLCIxMCIsIiIsIiIsIkhvcnRvbiBSb2FkIiwiIiwiIiwiRU5HIiwiR0IiLCJTdGFpbmVzLXVwb24tVGhhbWVzIiwiIiwiVFcxOSA2QVEiLCJVSyBVbml0ZWQgS29uZ2RvbSIsIkthbmVXaWxsdSIsIiIsIjM5YmMxZjY4LTA2ZGMtNGM0OS04ZmIxLTNjZjZlYWIxYTRmMiIsIlZhbGlkYXRlZCIsIjM5YmMxZjY4LTA2ZGMtNGM0OS04ZmIxLTNjZjZlYWIxYTRmMiIsIlVLIFVuaXRlZCBLb25nZG9tIiwiIiwidHJ1ZSIsIkVNRUEiLA0KIjdhMmE3OTEwLWQ4MDYtMTFlYy1iMGEyLTUzODE5ODhjNzU0NSIsIkdCIiwiNCIsIiIsIiIsIkFzdG9uIENsb3NlIiwiIiwiIiwiRU5HIiwiR0IiLCJBc2h0ZWFkIiwiIiwiS1QyMSAyTFEiLCJVSyAtIEFzdG9uIE1hcnRpbiAtIEYxIiwiS2FuZVdpbGx1IiwiIiwiYjY2NTIzNzItOWQxNi00MzYzLWFjOGYtYjQxYzgxYThkNTk1IiwiVmFsaWRhdGVkIiwiYjY2NTIzNzItOWQxNi00MzYzLWFjOGYtYjQxYzgxYThkNTk1IiwiVUsgLSBBc3RvbiBNYXJ0aW4gLSBGMSIsIiIsInRydWUiLCJFTUVBIiwNCg==
+  headers:
+    ExceptionOptional:
+      schema:
+        type: string
+      description: Header carrying the message of the exception.
+    ExceptionCodeOptional:
+      schema:
+        type: string
+      description: Header carrying the code of the exception.
+    ExceptionSystemOptional:
+      schema:
+        type: string
+      description: Header carrying the system from which the exception has originated.
+    ContentTypeOptional:
+      schema:
+        type: string
+      description: This indicates the format of the error response.
+    Exception:
+      schema:
+        type: string
+      description: Header carrying the message of the exception.
+      required: true
+    ExceptionCode:
+      schema:
+        type: string
+      description: Header carrying the code of the exception.
+      required: true
+    ExceptionSystem:
+      schema:
+        type: string
+      description: Header carrying the system from which the exception has originated.
+      required: true
+    ContentType:
+      schema:
+        type: string
+      description: This indicates the format of the error response.
+      required: true
+  responses:
+    APIGWUnauthorized:
+      description: >
+        Unauthorized
+
+
+        | Code | Message | Description |
+
+        | ---- | ------- | ----------- |
+
+        | 40 | Missing credentials | The <i>Authorization</i> parameter is
+        missing. |
+
+        | 41 | Invalid credentials | The <i>Authorization</i> parameter is not
+        valid. |
+
+        | 42 | Expired credentials | Renew the access token using the OAuth API
+        and try again. |
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/failureResponse'
+          example:
+            code: '41'
+            message: Invalid credentials
+      headers:
+        APIGW-Exception:
+          $ref: '#/components/headers/Exception'
+        APIGW-Exception-Code:
+          $ref: '#/components/headers/ExceptionCode'
+        APIGW-Exception-System:
+          $ref: '#/components/headers/ExceptionSystem'
+        Content-Type:
+          $ref: '#/components/headers/ContentType'
+    APIGWAccessDenied:
+      description: >
+        Forbidden
+
+
+        | Code | Message | Description |
+
+        | ---- | ------- | ----------- |
+
+        | 50 | Access denied | The client application is not authorised to call
+        this resource. |
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/failureResponse'
+          example:
+            code: '50'
+            message: Access denied
+      headers:
+        APIGW-Exception:
+          $ref: '#/components/headers/Exception'
+        APIGW-Exception-Code:
+          $ref: '#/components/headers/ExceptionCode'
+        APIGW-Exception-System:
+          $ref: '#/components/headers/ExceptionSystem'
+        Content-Type:
+          $ref: '#/components/headers/ContentType'
+    APIGWMethodNotAllowed:
+      description: >
+        Method Not Allowed
+
+
+        | Code | Message   | Description |
+
+        | ---- | -------   | ----------- |
+
+        | 61 | Method not allowed | The requested method is not supported by
+        this resource. |   
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/failureResponse'
+          example:
+            code: '61'
+            message: Method not allowed
+      headers:
+        APIGW-Exception:
+          $ref: '#/components/headers/Exception'
+        APIGW-Exception-Code:
+          $ref: '#/components/headers/ExceptionCode'
+        APIGW-Exception-System:
+          $ref: '#/components/headers/ExceptionSystem'
+        Content-Type:
+          $ref: '#/components/headers/ContentType'
+    APIGWUnsupportedType:
+      description: >
+        Unsupported Media Type
+
+
+        | Code | Message   | Description |
+
+        | ---- | -------   | ----------- |
+
+        | 68 | Unsupported media type | The request body does not match a
+        supported content-type. |   
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/failureResponse'
+          example:
+            code: '68'
+            message: Unsupported media type
+      headers:
+        APIGW-Exception:
+          $ref: '#/components/headers/Exception'
+        APIGW-Exception-Code:
+          $ref: '#/components/headers/ExceptionCode'
+        APIGW-Exception-System:
+          $ref: '#/components/headers/ExceptionSystem'
+        Content-Type:
+          $ref: '#/components/headers/ContentType'
+    APIGWTooManyRequests_80:
+      description: >
+        Too Many Requests
+
+
+        | Code | Message | Description |
+
+        | ---- | ------- | ----------- |
+
+        | 80 | Too many requests | The client application has made too many
+        requests in a short time; please try again later. |
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/failureResponse'
+          example:
+            code: '80'
+            message: Too many requests
+      headers:
+        APIGW-Exception:
+          $ref: '#/components/headers/Exception'
+        APIGW-Exception-Code:
+          $ref: '#/components/headers/ExceptionCode'
+        APIGW-Exception-System:
+          $ref: '#/components/headers/ExceptionSystem'
+        Content-Type:
+          $ref: '#/components/headers/ContentType'
+    APIGWInternalError:
+      description: |
+        Internal Server Error
+
+        | Code | Message   | Description |
+        | ---- | -------   | ----------- |
+        | 01 | Internal Error   | BT error code. |  
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/failureResponse'
+          example:
+            code: '01'
+            message: Internal Error
+      headers:
+        APIGW-Exception:
+          $ref: '#/components/headers/Exception'
+        APIGW-Exception-Code:
+          $ref: '#/components/headers/ExceptionCode'
+        APIGW-Exception-System:
+          $ref: '#/components/headers/ExceptionSystem'
+        Content-Type:
+          $ref: '#/components/headers/ContentType'

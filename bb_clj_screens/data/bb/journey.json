@@ -1,0 +1,50 @@
+{
+  "id": "bb",
+  "name": "Business Broadband",
+  "shortName": "Business Broadband",
+  "contractTerm": "36",
+  "contractMonths": 36,
+  "annualPriceIncrement": 4,
+  "testPostcode": "SP2 0AX",
+  "payload": {
+    "root": [
+      "BB-ROOT",
+      "Business Broadband"
+    ],
+    "service": [
+      "BB-SVC",
+      "Broadband Service"
+    ],
+    "serviceUsersAttr": "totalNumberOfUsers",
+    "packageName": "Broadband Package",
+    "packageTypeAttr": "typeOfPlan",
+    "numbers": [
+      "BB-NUM",
+      "Digital Line Numbers"
+    ],
+    "additionalNumbers": [
+      "BB-ANUM",
+      "Additional Numbers"
+    ],
+    "directory": [
+      "BB-DIR",
+      "Directory Entry"
+    ],
+    "addOnName": "Broadband Add On",
+    "devicesBundle": [
+      "BB-DEVB",
+      "Business Broadband-Devices"
+    ],
+    "devices": [
+      "BB-DEV",
+      "Devices"
+    ],
+    "delivery": [
+      "BB-DEL",
+      "Equipment Delivery"
+    ],
+    "deviceNames": {
+      "V0002597": "IP Phone"
+    }
+  }
+}

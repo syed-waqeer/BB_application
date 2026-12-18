@@ -1,0 +1,1209 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "create-customer-entities",
+    "description": "Customer entity creation for the Broadband Customer Led Journey (CLJ). This covers the `Create Customer Entities` group of the CLJ sequence: the records Marketplace must create in Salesforce / Vlocity before it can submit a TMF622 order.\n\nDerived from [BB Customer Led Journey - Support New Provide Order Fulfilment](https://mobius-wiki.bt.com/pages/viewpage.action?pageId=1193017898&spaceKey=CPQ) section 6.1 (ONEBUS-108263 Manage Basket & Create Order) and 6.1.2 (High Level Solution), which delegates the payload detail to [CLJ for Digital Broadband orders via Marketplace](https://mobius-wiki.bt.com/pages/viewpage.action?pageId=1111983803&spaceKey=CPQ). The request and response payloads here are taken from the Salesforce Metadata APIs and CSA Management sections of that second page.\n\n## Call order\n\nThe entities have hard dependencies on one another, so the sequence matters:\n\n1. **Fetch record types** once per environment. The 18 digit `RecordTypeId` values for Billing Account, Service Account, Address (Premise) and Standard Order are org specific and must be resolved before anything is created.\n2. **Resolve the Customer Service Account (CSA)** for the order. When the response returns an empty `customerServiceAccountId`, Vlocity has started CSA creation in MDM asynchronously and the caller must poll until an id is returned.\n3. **Create the Premise** (installation address). Returns the premise id.\n4. **Create the Site (Service Account)**, referencing the premise id from step 3 and the CSA id from step 2.\n5. **Create the Billing Account** under the customer Legal Entity.\n6. **Link the billing contact** to the billing account with an AccountContactRelation.\n\n## One endpoint, two entities\n\nBilling Account and Site (Service Account) are both Salesforce `Account` records, so both are created by `POST /services/data/v65.0/sobjects/Account/`. OpenAPI permits only one operation per path and method, so that operation accepts either shape via `oneOf`, and `RecordTypeId` is what actually selects the entity type. The two shapes are provided as named examples.\n\n## Authentication\n\nSalesforce OAuth 2.0; send the access token as `Authorization: Bearer <access_token>`. Per the source page's integration table these calls run Marketplace to APIGEE to Vlocity, so an APIGEE layer fronts them in practice. The source page does not document an APIGEE path prefix or tracking header for these particular calls, so neither is modelled here.\n\n## Fidelity notes\n\nThe source page states that optional parameters are not represented in the sample payloads, so the samples are narrower than the schemas. Several inconsistencies in the source are called out on the individual fields rather than silently resolved.",
+    "version": "1.0.0",
+    "x-bt-journey": "BB Customer Led Journey - New Provide Order Fulfilment",
+    "x-bt-jira": "ONEBUS-108263, ONEBUS-108264",
+    "x-bt-source-sections": "6.1, 6.1.2"
+  },
+  "externalDocs": {
+    "description": "BB Customer Led Journey - Support New Provide Order Fulfilment",
+    "url": "https://mobius-wiki.bt.com/pages/viewpage.action?pageId=1193017898&spaceKey=CPQ"
+  },
+  "servers": [
+    {
+      "url": "https://{salesforceHost}",
+      "description": "Salesforce / Vlocity org. Fronted by APIGEE in the Marketplace integration.",
+      "variables": {
+        "salesforceHost": {
+          "default": "btgsdigico--test.sandbox.my.salesforce.com",
+          "description": "Salesforce org host. The default is the BT GS Digi CO test sandbox referenced by the source pages; substitute your own org host for other environments."
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "record types",
+      "description": "Resolve org specific record type ids before creating records."
+    },
+    {
+      "name": "customer service account",
+      "description": "Resolve or trigger creation of the Customer Service Account for an order."
+    },
+    {
+      "name": "accounts",
+      "description": "Billing Account and Site (Service Account) creation."
+    },
+    {
+      "name": "premises",
+      "description": "Installation address (Premise) creation."
+    },
+    {
+      "name": "relationships",
+      "description": "Linking contacts to accounts."
+    }
+  ],
+  "security": [
+    {
+      "oAuth2": [
+        "api"
+      ]
+    }
+  ],
+  "paths": {
+    "/services/data/v62.0/query/": {
+      "get": {
+        "tags": [
+          "record types"
+        ],
+        "summary": "Fetch record type ids",
+        "operationId": "getRecordTypes",
+        "description": "Runs a SOQL query to resolve the record type ids needed by the rest of the journey: `Billing` and `Service` on `Account`, `Address` on `vlocity_cmt__Premises__c`, and `Standard Order` on `Order`.\n\nRecord type ids are org specific, so this must be run per environment rather than hard coded.\n\nNote: the source page uses Salesforce API version `v62.0` for this query while using `v65.0` for the sobjects endpoints. That inconsistency is reproduced here rather than silently normalised.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "SOQL query. The journey uses the query shown in the example, which returns all four record types in one call.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "SELECT Id, Name, SobjectType FROM RecordType WHERE (Name IN ('Billing', 'Service') AND SobjectType = 'Account') OR (Name = 'Address' AND SobjectType = 'vlocity_cmt__Premises__c') OR (Name = 'Standard Order' AND SobjectType = 'Order')"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Query results.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/recordTypeQueryResponse"
+                },
+                "examples": {
+                  "Four record types resolved": {
+                    "value": {
+                      "totalSize": 4,
+                      "done": true,
+                      "records": [
+                        {
+                          "attributes": {
+                            "type": "RecordType",
+                            "url": "/services/data/v62.0/sobjects/RecordType/0123L0000008nyOQAQ"
+                          },
+                          "Id": "0123L0000008nyOQAQ",
+                          "Name": "Billing",
+                          "SobjectType": "Account"
+                        },
+                        {
+                          "attributes": {
+                            "type": "RecordType",
+                            "url": "/services/data/v62.0/sobjects/RecordType/0123L0000008nyPQAQ"
+                          },
+                          "Id": "0123L0000008nyPQAQ",
+                          "Name": "Service",
+                          "SobjectType": "Account"
+                        },
+                        {
+                          "attributes": {
+                            "type": "RecordType",
+                            "url": "/services/data/v62.0/sobjects/RecordType/0123L0000008nyQQAQ"
+                          },
+                          "Id": "0123L0000008nyQQAQ",
+                          "Name": "Address",
+                          "SobjectType": "vlocity_cmt__Premises__c"
+                        },
+                        {
+                          "attributes": {
+                            "type": "RecordType",
+                            "url": "/services/data/v62.0/sobjects/RecordType/0123L0000008nyRQAQ"
+                          },
+                          "Id": "0123L0000008nyRQAQ",
+                          "Name": "Standard Order",
+                          "SobjectType": "Order"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/services/apexrest/vlocity_cmt/v1/integrationprocedure/BT_GetCSADetails": {
+      "post": {
+        "tags": [
+          "customer service account"
+        ],
+        "summary": "Get Customer Service Account by order",
+        "operationId": "getCustomerServiceAccountByOrder",
+        "description": "Returns the Customer Service Account (CSA) id for the Legal Entity behind an order, creating one in MDM if none exists.\n\nBehaviour per the source page:\n\n- If the CSA fields on the order's Legal Entity are populated, the CSA id is returned.\n- If they are not, Vlocity fires the CSA update process and returns `customerServiceAccountId` as an **empty string**. Creation then completes asynchronously in MDM, so the caller must call again until an id is returned.\n\nVlocity handles the no CSA found, multiple CSA found and single CSA found cases internally. This is a generic Integration Procedure that works for a quote or an order.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/getCustomerServiceAccountRequest"
+              },
+              "example": {
+                "orderId": "801Vd000009wf8vIAA"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "CSA lookup completed. An empty `customerServiceAccountId` means creation was triggered and is still in flight.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/getCustomerServiceAccountResponse"
+                },
+                "examples": {
+                  "CSA found": {
+                    "summary": "The Legal Entity already had a CSA",
+                    "value": {
+                      "customerServiceAccountId": "001Vd00000T4EDXIA3"
+                    }
+                  },
+                  "CSA creation triggered": {
+                    "summary": "No CSA was populated, so creation has been started asynchronously. Retry until an id is returned.",
+                    "value": {
+                      "customerServiceAccountId": ""
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/services/data/v65.0/sobjects/vlocity_cmt__Premises__c": {
+      "post": {
+        "tags": [
+          "premises"
+        ],
+        "summary": "Create premise (installation address)",
+        "operationId": "createPremise",
+        "description": "Creates the installation address as a Vlocity Premise record. The address data originates from the Openreach Geographic Address domain services API.\n\nCreate this before the Site (Service Account), which references the returned premise id.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/createPremiseRequest"
+              },
+              "example": {
+                "RecordTypeId": "0123L0000008nyOQAQ",
+                "vlocity_cmt__StreetAddress__c": "Scotts Lane",
+                "vlocity_cmt__City__c": "Somerset",
+                "vlocity_cmt__State__c": "Berkshire",
+                "vlocity_cmt__Country__c": "United Kingdom",
+                "vlocity_cmt__PostalCode__c": "TA21 8PL",
+                "BT_ExternalAddressId__c": "A90000555853",
+                "vlocity_cmt__PremisesNumber__c": "777354",
+                "vlocity_cmt__Status__c": "Active"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/RecordCreated"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/services/data/v65.0/sobjects/Account/": {
+      "post": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Create account (Billing Account or Site / Service Account)",
+        "operationId": "createAccount",
+        "description": "Creates a Salesforce `Account` record. Both the Billing Account and the Site (Service Account) are Account records, so both use this endpoint; `RecordTypeId` selects which one is created.\n\n**Billing Account** sits under the customer Legal Entity and carries the billing preferences. **Site (Service Account)** sits under the CSA and links to the Premise created earlier.\n\nNo `discriminator` is declared because the two shapes are distinguished by the value of `RecordTypeId`, which is an org specific 18 digit id rather than an enumerable constant.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/createAccountRequest"
+              },
+              "examples": {
+                "Billing Account": {
+                  "summary": "Billing Account under the customer Legal Entity",
+                  "value": {
+                    "Name": "GP65656",
+                    "AccountNumber": "GP65656",
+                    "BT_Division__c": "SMB",
+                    "CUG__c": "56423",
+                    "LE_Code__c": "4500070132",
+                    "ParentId": "001Vd00000LOSARIA5",
+                    "RecordTypeId": "0123L0000008nyOQAQ",
+                    "vlocity_cmt__BillDeliveryMethod__c": "Electronic Statements Online",
+                    "vlocity_cmt__BillFormat__c": "Blue Bill",
+                    "vlocity_cmt__BillFrequency__c": "Monthly",
+                    "vlocity_cmt__RootAccountId__c": "001Vd00000LOSARIA5",
+                    "vlocity_cmt__Status__c": "Active",
+                    "isActive": true
+                  }
+                },
+                "Site (Service Account)": {
+                  "summary": "Site under the CSA, linked to the premise created earlier. Note the source sample reused an Account id for RecordTypeId; a real record type id begins 012.",
+                  "value": {
+                    "Name": "Express Logistics Service Account",
+                    "vlocity_cmt__PremisesId__c": "a3ZVd000001KvMXMA0",
+                    "ParentId": "0013L00000Y3rhDQAR",
+                    "RecordTypeId": "0123L0000008nyPQAQ",
+                    "vlocity_cmt__RootAccountId__c": "0013L00000Y3rhDQAR",
+                    "vlocity_cmt__Status__c": "Active"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/RecordCreated"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/services/data/v65.0/sobjects/AccountContactRelation/": {
+      "post": {
+        "tags": [
+          "relationships"
+        ],
+        "summary": "Link billing contact to billing account",
+        "operationId": "createAccountContactRelation",
+        "description": "Creates an AccountContactRelation joining the billing contact to the billing account with the `Billing` role.\n\nRun this after the Billing Account exists, using the id returned from `createAccount`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/createAccountContactRelationRequest"
+              },
+              "example": {
+                "AccountId": "0013L00000bbXOYQA2",
+                "ContactId": "003Vd00000eCadQIAS",
+                "Roles": "Billing",
+                "IsActive": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/RecordCreated"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "oAuth2": {
+        "type": "oauth2",
+        "description": "Salesforce OAuth 2.0. Obtain an access token from the org's OAuth endpoints and send it as `Authorization: Bearer <access_token>`.\n\nThe flow URLs below target the test sandbox referenced by the source pages; point them at your own org host for other environments. If your integration uses the JWT bearer flow, note that it has no OpenAPI 3.0 representation.",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://btgsdigico--test.sandbox.my.salesforce.com/services/oauth2/token",
+            "scopes": {
+              "api": "Access and manage your data via the API"
+            }
+          },
+          "authorizationCode": {
+            "authorizationUrl": "https://btgsdigico--test.sandbox.my.salesforce.com/services/oauth2/authorize",
+            "tokenUrl": "https://btgsdigico--test.sandbox.my.salesforce.com/services/oauth2/token",
+            "scopes": {
+              "api": "Access and manage your data via the API",
+              "refresh_token": "Obtain a refresh token to maintain access"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "salesforceId": {
+        "type": "string",
+        "description": "An 18 character Salesforce record id.",
+        "minLength": 15,
+        "maxLength": 18,
+        "example": "001Vd00000LOSARIA5"
+      },
+      "recordTypeQueryResponse": {
+        "type": "object",
+        "description": "Standard Salesforce SOQL query result.",
+        "properties": {
+          "totalSize": {
+            "type": "integer",
+            "description": "Number of records matched.",
+            "example": 4
+          },
+          "done": {
+            "type": "boolean",
+            "description": "False when the result set is paginated and `nextRecordsUrl` is present.",
+            "example": true
+          },
+          "nextRecordsUrl": {
+            "type": "string",
+            "description": "Path to the next page of results, present only when `done` is false."
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/recordTypeRecord"
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "recordTypeRecord": {
+        "type": "object",
+        "description": "A single record type.",
+        "properties": {
+          "attributes": {
+            "type": "object",
+            "description": "Salesforce record metadata.",
+            "properties": {
+              "type": {
+                "type": "string",
+                "example": "RecordType"
+              },
+              "url": {
+                "type": "string",
+                "example": "/services/data/v62.0/sobjects/RecordType/0123L0000008nyOQAQ"
+              }
+            },
+            "additionalProperties": true
+          },
+          "Id": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/salesforceId"
+              }
+            ],
+            "description": "Record type id. Use this as `RecordTypeId` when creating records. Record type ids begin `012`."
+          },
+          "Name": {
+            "type": "string",
+            "description": "Record type name.",
+            "example": "Billing"
+          },
+          "SobjectType": {
+            "type": "string",
+            "description": "Object the record type belongs to.",
+            "example": "Account"
+          }
+        },
+        "additionalProperties": true
+      },
+      "getCustomerServiceAccountRequest": {
+        "type": "object",
+        "description": "CSA lookup request.",
+        "required": [
+          "orderId"
+        ],
+        "properties": {
+          "orderId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/salesforceId"
+              }
+            ],
+            "description": "Salesforce cart / order id whose Legal Entity should be checked for a CSA.",
+            "example": "801Vd000009wf8vIAA"
+          }
+        }
+      },
+      "getCustomerServiceAccountResponse": {
+        "type": "object",
+        "description": "CSA lookup result.",
+        "properties": {
+          "customerServiceAccountId": {
+            "type": "string",
+            "description": "Salesforce id of the Customer Service Account. **An empty string means no CSA was populated, creation has been triggered in MDM, and the caller should retry.**",
+            "example": "001Vd00000T4EDXIA3"
+          }
+        },
+        "additionalProperties": true
+      },
+      "createBillingAccountRequest": {
+        "type": "object",
+        "description": "Billing Account, created as an `Account` under the customer Legal Entity.",
+        "required": [
+          "Name",
+          "AccountNumber",
+          "ParentId",
+          "RecordTypeId",
+          "vlocity_cmt__BillDeliveryMethod__c",
+          "vlocity_cmt__BillFormat__c",
+          "vlocity_cmt__BillFrequency__c",
+          "vlocity_cmt__RootAccountId__c",
+          "vlocity_cmt__Status__c"
+        ],
+        "properties": {
+          "Name": {
+            "type": "string",
+            "description": "Billing ID from Antillia.",
+            "maxLength": 255,
+            "example": "GP65656"
+          },
+          "AccountNumber": {
+            "type": "string",
+            "description": "Billing ID from Antillia.",
+            "maxLength": 40,
+            "example": "GP65656"
+          },
+          "BT_Division__c": {
+            "type": "string",
+            "description": "Static value.",
+            "maxLength": 255,
+            "example": "SMB"
+          },
+          "CUG__c": {
+            "type": "string",
+            "description": "Customer Account CUG from One Siebel. External ID.",
+            "maxLength": 20,
+            "example": "56423"
+          },
+          "LE_Code__c": {
+            "type": "string",
+            "description": "Customer Account LE CODE from One Siebel. External ID, not a Salesforce id.",
+            "maxLength": 20,
+            "example": "4500070132"
+          },
+          "ParentId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/salesforceId"
+              }
+            ],
+            "description": "Customer Legal Entity Salesforce id."
+          },
+          "RecordTypeId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/salesforceId"
+              }
+            ],
+            "description": "Record type id for the `Billing` record type on `Account`, resolved via `getRecordTypes`.",
+            "example": "0123L0000008nyOQAQ"
+          },
+          "vlocity_cmt__BillDeliveryMethod__c": {
+            "type": "string",
+            "description": "Bill delivery method. The source page lists the picklist values space separated, so confirm the exact strings against the org's picklist definition.",
+            "enum": [
+              "Paper Billing",
+              "Electronic Statements Online",
+              "eMail"
+            ],
+            "example": "Electronic Statements Online"
+          },
+          "vlocity_cmt__BillFormat__c": {
+            "type": "string",
+            "description": "Bill format. Picklist values as listed on the source page.",
+            "enum": [
+              "Detail",
+              "Summary",
+              "Blue Bill"
+            ],
+            "example": "Blue Bill"
+          },
+          "vlocity_cmt__BillFrequency__c": {
+            "type": "string",
+            "description": "Billing frequency.",
+            "enum": [
+              "Weekly",
+              "Monthly",
+              "Quarterly"
+            ],
+            "example": "Monthly"
+          },
+          "vlocity_cmt__RootAccountId__c": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/salesforceId"
+              }
+            ],
+            "description": "Customer Legal Entity Salesforce id."
+          },
+          "vlocity_cmt__Status__c": {
+            "$ref": "#/components/schemas/accountStatus"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Static value `true`. Note: the source sample payload spells this `isActive` while its parameter table spells it `IsActive`; the Salesforce field is `IsActive`.",
+            "example": true
+          },
+          "IsActive": {
+            "type": "boolean",
+            "description": "Canonical Salesforce spelling of the active flag. Send either this or `isActive`, not both.",
+            "example": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "createSiteRequest": {
+        "type": "object",
+        "description": "Site, created as an `Account` of record type `Service` under the CSA. Also referred to as the Service Account.",
+        "required": [
+          "Name",
+          "vlocity_cmt__PremisesId__c",
+          "ParentId",
+          "RecordTypeId",
+          "vlocity_cmt__RootAccountId__c",
+          "vlocity_cmt__Status__c"
+        ],
+        "properties": {
+          "Name": {
+            "type": "string",
+            "description": "Site name. The source page suggests the concatenation of street number and street name of the installation address, phrased as an open question rather than a settled rule.",
+            "maxLength": 255,
+            "example": "Express Logistics Service Account"
+          },
+          "vlocity_cmt__PremisesId__c": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/salesforceId"
+              }
+            ],
+            "description": "Salesforce id of the Premise created by `createPremise`.",
+            "example": "a3ZVd000001KvMXMA0"
+          },
+          "ParentId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/salesforceId"
+              }
+            ],
+            "description": "Salesforce id of the Customer Service Account.",
+            "example": "0013L00000Y3rhDQAR"
+          },
+          "RecordTypeId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/salesforceId"
+              }
+            ],
+            "description": "Record type id for the `Service` record type on `Account`, resolved via `getRecordTypes`. Note: the source sample repeats the CSA account id here, but a record type id begins `012`.",
+            "example": "0123L0000008nyPQAQ"
+          },
+          "vlocity_cmt__RootAccountId__c": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/salesforceId"
+              }
+            ],
+            "description": "Salesforce id of the Customer Service Account.",
+            "example": "0013L00000Y3rhDQAR"
+          },
+          "vlocity_cmt__Status__c": {
+            "$ref": "#/components/schemas/accountStatus"
+          }
+        },
+        "additionalProperties": true
+      },
+      "createAccountRequest": {
+        "description": "Either a Billing Account or a Site (Service Account). `RecordTypeId` determines which.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/createBillingAccountRequest"
+          },
+          {
+            "$ref": "#/components/schemas/createSiteRequest"
+          }
+        ]
+      },
+      "accountStatus": {
+        "type": "string",
+        "description": "Account status. Static value `Active` for records created by this journey.",
+        "enum": [
+          "Active",
+          "Inactive",
+          "Expired",
+          "Pending",
+          "Suspended"
+        ],
+        "example": "Active"
+      },
+      "createPremiseRequest": {
+        "type": "object",
+        "description": "Installation address, created as a `vlocity_cmt__Premises__c` record. Sourced from the Openreach Geographic Address domain services API.",
+        "required": [
+          "RecordTypeId",
+          "vlocity_cmt__StreetAddress__c",
+          "vlocity_cmt__City__c",
+          "vlocity_cmt__Country__c",
+          "vlocity_cmt__PostalCode__c",
+          "BT_ExternalAddressId__c",
+          "vlocity_cmt__Status__c"
+        ],
+        "properties": {
+          "Name": {
+            "type": "string",
+            "description": "Installation address name.",
+            "maxLength": 80
+          },
+          "RecordTypeId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/salesforceId"
+              }
+            ],
+            "description": "Record type id for the `Address` record type on `vlocity_cmt__Premises__c`, resolved via `getRecordTypes`.",
+            "example": "0123L0000008nyOQAQ"
+          },
+          "vlocity_cmt__StreetAddress__c": {
+            "type": "string",
+            "description": "Street name.",
+            "maxLength": 255,
+            "example": "Scotts Lane"
+          },
+          "vlocity_cmt__City__c": {
+            "type": "string",
+            "description": "City name.",
+            "maxLength": 40,
+            "example": "Somerset"
+          },
+          "vlocity_cmt__State__c": {
+            "type": "string",
+            "description": "State or county name.",
+            "maxLength": 80,
+            "example": "Berkshire"
+          },
+          "vlocity_cmt__Country__c": {
+            "type": "string",
+            "description": "Country name.",
+            "maxLength": 80,
+            "example": "United Kingdom"
+          },
+          "vlocity_cmt__PostalCode__c": {
+            "type": "string",
+            "description": "Post code.",
+            "maxLength": 20,
+            "example": "TA21 8PL"
+          },
+          "BT_ExternalAddressId__c": {
+            "type": "string",
+            "description": "NAD key.",
+            "maxLength": 80,
+            "example": "A90000555853"
+          },
+          "vlocity_cmt__AlternatePostalCode__c": {
+            "type": "string",
+            "description": "District code. Two letter code from Openreach.",
+            "example": "NI"
+          },
+          "BuildingName__c": {
+            "type": "string",
+            "description": "Building name.",
+            "maxLength": 255,
+            "example": "Palm Residences"
+          },
+          "BT_Locality__c": {
+            "type": "string",
+            "description": "Locality name.",
+            "maxLength": 100,
+            "example": "Park Avenue"
+          },
+          "vlocity_cmt__PremisesNumber__c": {
+            "type": "string",
+            "description": "Street number.",
+            "maxLength": 80,
+            "example": "18"
+          },
+          "vlocity_cmt__UnitNumber__c": {
+            "type": "string",
+            "description": "Sub building.",
+            "maxLength": 255,
+            "example": "Building 4A"
+          },
+          "BT_SubLocality__c": {
+            "type": "string",
+            "description": "Sub locality.",
+            "maxLength": 50,
+            "example": "Lambeth"
+          },
+          "BT_SubStreet__c": {
+            "type": "string",
+            "description": "Sub street.",
+            "maxLength": 50,
+            "example": "Castle Mews"
+          },
+          "PostalOrganisation__c": {
+            "type": "string",
+            "description": "Postal organisation.",
+            "maxLength": 255,
+            "example": "Specsavers NI"
+          },
+          "vlocity_cmt__Geolocation__Longitude__s": {
+            "type": "number",
+            "format": "double",
+            "description": "Longitude component of the premise geolocation. Note: the source parameter table labels this field \"Latitude\" and its sibling \"Longitude\", which is the wrong way round relative to the field names, and neither sample value is plausible for a UK address. Confirm before use."
+          },
+          "vlocity_cmt__Geolocation__Latitude__s": {
+            "type": "number",
+            "format": "double",
+            "description": "Latitude component of the premise geolocation. See the note on the longitude field regarding the swapped labels in the source."
+          },
+          "vlocity_cmt__Status__c": {
+            "type": "string",
+            "description": "Premise status. Static value `Active` for records created by this journey. The source page lists these values space separated, so confirm the exact strings against the org's picklist definition.",
+            "enum": [
+              "Active",
+              "Connected",
+              "Vacant",
+              "Install in Progress",
+              "Planned",
+              "Inactive"
+            ],
+            "example": "Active"
+          }
+        },
+        "additionalProperties": true
+      },
+      "createAccountContactRelationRequest": {
+        "type": "object",
+        "description": "Links a contact to an account in a given role.",
+        "required": [
+          "AccountId",
+          "ContactId",
+          "Roles"
+        ],
+        "properties": {
+          "AccountId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/salesforceId"
+              }
+            ],
+            "description": "Salesforce id of the Billing Account.",
+            "example": "0013L00000bbXOYQA2"
+          },
+          "ContactId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/salesforceId"
+              }
+            ],
+            "description": "Salesforce id of the Billing Contact. Contact ids begin `003`; note the source parameter table shows a premise id as the sample value, which looks like a copy and paste slip.",
+            "example": "003Vd00000eCadQIAS"
+          },
+          "Roles": {
+            "type": "string",
+            "description": "Relationship role. Static value `Billing` for this journey.\n\nNo `enum` is declared because the source page's value list is run together without consistent delimiters (`Business User, Decision Maker Economic Buyer,Economic Decision Maker Evaluator,Executive Sponsor Influencer,Technical Buyer Other,Site Primary Contact Site Secondary Contact, Primary Cloud Contact, Primary,Secondary Billing, DD signatory`), so the individual values cannot be recovered reliably. Enforcing a mis-parsed enum would reject valid requests. Resolve against the org's `AccountContactRelation.Roles` picklist.",
+            "example": "Billing"
+          },
+          "IsActive": {
+            "type": "boolean",
+            "description": "Static value `true`.",
+            "example": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "salesforceCreateResponse": {
+        "type": "object",
+        "description": "Standard Salesforce record creation result.",
+        "required": [
+          "id",
+          "success"
+        ],
+        "properties": {
+          "id": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/salesforceId"
+              }
+            ],
+            "description": "Salesforce id of the record just created. Carry this forward to the dependent calls."
+          },
+          "success": {
+            "type": "boolean",
+            "description": "True when the record was created.",
+            "example": true
+          },
+          "errors": {
+            "type": "array",
+            "description": "Empty on success.",
+            "items": {
+              "$ref": "#/components/schemas/salesforceError"
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "salesforceError": {
+        "type": "object",
+        "description": "A Salesforce error. `errorCode` and `message` are the field names the platform actually uses; `reason` carries any additional detail.",
+        "required": [
+          "errorCode",
+          "message"
+        ],
+        "properties": {
+          "errorCode": {
+            "type": "string",
+            "description": "Salesforce error code.",
+            "example": "REQUIRED_FIELD_MISSING"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human readable error message.",
+            "example": "Required fields are missing: [Name]"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Additional detail explaining the failure, when the originating system supplies one."
+          },
+          "fields": {
+            "type": "array",
+            "description": "Fields the error relates to.",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "Name"
+            ]
+          }
+        },
+        "additionalProperties": true
+      },
+      "errorResponse": {
+        "type": "array",
+        "description": "Salesforce returns errors as an array, even for a single failure.",
+        "items": {
+          "$ref": "#/components/schemas/salesforceError"
+        }
+      }
+    },
+    "responses": {
+      "RecordCreated": {
+        "description": "Record created. Capture `id` for the dependent calls in the sequence.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/salesforceCreateResponse"
+            },
+            "examples": {
+              "Created": {
+                "summary": "The source page shows this same id for every create; a real id carries the prefix of its own object type, for example 001 for Account.",
+                "value": {
+                  "id": "001Vd00000T4EDXIA3",
+                  "success": true,
+                  "errors": []
+                }
+              }
+            }
+          }
+        }
+      },
+      "BadRequest": {
+        "description": "Bad Request. A required field is missing, a picklist value is invalid, a referenced id is malformed, or the SOQL query is invalid.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            },
+            "examples": {
+              "Required field missing": {
+                "value": [
+                  {
+                    "errorCode": "REQUIRED_FIELD_MISSING",
+                    "message": "Required fields are missing: [Name]",
+                    "fields": [
+                      "Name"
+                    ]
+                  }
+                ]
+              },
+              "Invalid picklist value": {
+                "value": [
+                  {
+                    "errorCode": "INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST",
+                    "message": "bad value for restricted picklist field: Monthy",
+                    "fields": [
+                      "vlocity_cmt__BillFrequency__c"
+                    ]
+                  }
+                ]
+              },
+              "Malformed id": {
+                "value": [
+                  {
+                    "errorCode": "MALFORMED_ID",
+                    "message": "Record Type ID: id value of incorrect type: 0013L00000Y3rhDQAR",
+                    "fields": [
+                      "RecordTypeId"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Unauthorized. The access token is missing, expired or invalid.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            },
+            "examples": {
+              "Invalid session": {
+                "value": [
+                  {
+                    "errorCode": "INVALID_SESSION_ID",
+                    "message": "Session expired or invalid"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Forbidden. The authenticated user lacks create access to the object, the record type, or the Apex REST resource.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            },
+            "examples": {
+              "Insufficient access": {
+                "value": [
+                  {
+                    "errorCode": "INSUFFICIENT_ACCESS_OR_READONLY",
+                    "message": "insufficient access rights on object id"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Not Found. The object or Integration Procedure endpoint does not exist, or a referenced record id does not resolve.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            },
+            "examples": {
+              "Not found": {
+                "value": [
+                  {
+                    "errorCode": "NOT_FOUND",
+                    "message": "The requested resource does not exist"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "UnsupportedMediaType": {
+        "description": "Unsupported Media Type. The request body must be sent as `application/json`.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            },
+            "examples": {
+              "Unsupported media type": {
+                "value": [
+                  {
+                    "errorCode": "UNSUPPORTED_MEDIA_TYPE",
+                    "message": "Content-Type must be application/json"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "Too Many Requests. A Salesforce API request or concurrency limit has been reached.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            },
+            "examples": {
+              "Request limit exceeded": {
+                "value": [
+                  {
+                    "errorCode": "REQUEST_LIMIT_EXCEEDED",
+                    "message": "TotalRequests Limit exceeded"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "InternalServerError": {
+        "description": "Internal Server Error. An unhandled Apex, trigger or Vlocity failure occurred. Note that the CSA journey fires an Order trigger, so trigger failures can surface here.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            },
+            "examples": {
+              "Trigger failure": {
+                "value": [
+                  {
+                    "errorCode": "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY",
+                    "message": "BT_WS_Get2_OrderTrigger: execution of AfterInsert caused an unexpected exception"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "ServiceUnavailable": {
+        "description": "Service Unavailable. The org is undergoing maintenance, or MDM is unreachable during CSA resolution.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            },
+            "examples": {
+              "Server unavailable": {
+                "value": [
+                  {
+                    "errorCode": "SERVER_UNAVAILABLE",
+                    "message": "Server unavailable; retry with backoff"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

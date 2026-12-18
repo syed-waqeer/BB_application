@@ -1,0 +1,103 @@
+{
+  "_note": "ASSUMED content: NOT in the docx screenshots or captures. Every value here must be confirmed with Vishal (see QUESTIONS.txt).",
+  "maxUsersBySize": {
+    "1-10": 10,
+    "11+": 999
+  },
+  "defaultPackageQuantities": {
+    "Essential": 1,
+    "Enhanced": 0,
+    "Extra": 0
+  },
+  "vatRate": 0.2,
+  "internationalBundles": [
+    {
+      "id": "100",
+      "label": "100 minutes",
+      "monthly": 10
+    },
+    {
+      "id": "500",
+      "label": "500 minutes",
+      "monthly": 40
+    },
+    {
+      "id": "1000",
+      "label": "1000 minutes",
+      "monthly": 75
+    }
+  ],
+  "areaCodes": {
+    "_why": "Only LLANDRINDOD WELLS (01597) is captured. The rest are real UK area codes added so the list can be searched.",
+    "list": [
+      "ABERDEEN (01224)",
+      "BELFAST (028)",
+      "BIRMINGHAM (0121)",
+      "BRISTOL (0117)",
+      "CARDIFF (029)",
+      "EDINBURGH (0131)",
+      "GLASGOW (0141)",
+      "LEEDS (0113)",
+      "LIVERPOOL (0151)",
+      "LLANDRINDOD WELLS (01597)",
+      "LONDON (020)",
+      "MANCHESTER (0161)",
+      "NOTTINGHAM (0115)",
+      "SHEFFIELD (0114)"
+    ]
+  },
+  "businessTypes": [
+    "Sole trader",
+    "Limited company",
+    "Partnership",
+    "Other"
+  ],
+  "titles": [
+    "Mr.",
+    "Mrs.",
+    "Miss",
+    "Ms.",
+    "Mx.",
+    "Dr."
+  ],
+  "addOnEligibility": {
+    "_why": "Screenshot 05 greys everything out for an Essential-only order. Catalogue note: Webex Basic is included for Extra; Enhanced can take Basic and Standard.",
+    "Webex Basic": [
+      "Enhanced"
+    ],
+    "Webex Standard": [
+      "Enhanced",
+      "Extra"
+    ],
+    "Call Analytics Pro": [
+      "Enhanced",
+      "Extra"
+    ],
+    "Call Recording Pro": [
+      "Enhanced",
+      "Extra"
+    ],
+    "CRM Integrator": [
+      "Enhanced",
+      "Extra"
+    ]
+  },
+  "addOnCards": {
+    "Webex Basic": {
+      "tagline": "Messaging, screen sharing and meetings for up to 100 people.",
+      "footnote": "Webex is an app that allows you to take calls from anywhere, across multiple devices."
+    }
+  },
+  "faqAnswers": {
+    "How does Webex work alongside Digital Voice?": "Webex lets your users make and receive their Digital Voice business calls on a laptop or mobile, and adds messaging and meetings depending on the licence.",
+    "What happens if I already have a Webex license?": "We'll check your business email during checkout. If a Webex account already exists we'll email you the steps to move it to Digital Voice for Business.",
+    "What are the annual price rises?": "Each year on 1 April, your monthly package prices go up by £1 per user (ex VAT). The exact amounts are shown under each package.",
+    "Can I bring over my existing numbers?": "Yes. You can port or transfer existing numbers after your service begins. You'll choose this on the Numbers step."
+  },
+  "appDescriptions": {
+    "Webex Softphone": "Make and receive business calls on your mobile or laptop.",
+    "Webex Basic": "Instant messaging, screen sharing and meetings for up to 100 people (40 mins max).",
+    "Call Analytics": "Business-wide call data and reports.",
+    "Call Recording": "Record calls for training and compliance."
+  }
+}

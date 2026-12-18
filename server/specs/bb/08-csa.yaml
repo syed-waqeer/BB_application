@@ -1,0 +1,343 @@
+openapi: 3.1.0
+info:
+  version: '2.0'
+  title: external-salesforce-customerServiceAccount-api-v1.
+  description: API to get customer service account details by orderId.
+servers:
+  - url: >-
+      https://api.business.bt.com/external/salesforce/v1/customerServiceAccount
+    description: Production
+paths:
+  /:
+    post:
+      summary: API to get customer service account details by orderId.
+      operationId: getServiceAccountDetails
+      description: >-
+        <p>'API to get customer service account details by orderId'.</p> </details> </details>
+      x-codeSamples:
+        - lang: Shell
+          label: cURL
+          source: >
+            curl -XGET
+
+            -H "APIGW-Tracking-Header: 96bb97fa-b941-46bb-8c4e-86c616c28a13"
+
+            -H "Authorization: Bearer SZrYQsmi9tvGj1XwmKr5lXD4dpXY"
+
+            https://api.business.bt.com/external/salesforce/v1/customerServiceAccount
+            
+      parameters:
+        - $ref: '#/components/parameters/APIGWTrackingHeader'
+        - $ref: '#/components/parameters/JSONContentType'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/getServiceAccountDetailsRequest'
+            example: { "orderId": "801Vd00000TOu25IAD"}
+            
+      responses:
+        '200':
+          description: |
+            <p>OK</p>
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/getServiceAccountDetailsResponse'
+              example: { "customerServiceAccountId": "001Vd00000T4EDXIA3"}
+        '400':
+          description: >
+            Bad Request
+
+
+            | Code | Message | Description |
+
+            | ---- | ------- | ----------- |
+            | 21 | Missing body	| This resource requires a body to be provided in the request. |
+
+            | 22 | Invalid body	| The body of the request does not conform to a standard and cannot be parsed. |
+
+            | 25 | Missing header: \<parameter\> | The indicated parameter is
+            missing from the request header. |
+
+            | 26 | Invalid header value: \<parameter\> | The indicated parameter
+            in the request header is not recognised. |
+
+            | 27 | Missing query-string parameter: \<parameter\> | The indicated
+            query-string parameters are missing. |
+
+            | 28 | Invalid query-string parameter value: \<parameter\> | The
+            indicated  query-string parameters contain invalid values. |
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/failureResponse'
+              example:
+                code: '25'
+                message: 'Missing header: <parameter>'
+        '401':
+          $ref: '#/components/responses/APIGWUnauthorized'
+        '403':
+          $ref: '#/components/responses/APIGWAccessDenied'
+        '405':
+          $ref: '#/components/responses/APIGWMethodNotAllowed'
+        '415':
+          $ref: '#/components/responses/APIGWUnsupportedType'
+        '429':
+          $ref: '#/components/responses/APIGWTooManyRequests'
+        '500':
+          description: |
+            Internal Server Error
+
+            | Code | Message   | Description |
+            | ---- | -------   | ----------- |
+            | 01 | Internal Error   | BT error code. |
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/failureResponse'
+              examples:
+                APIGW error:
+                  value:
+                    code: '01'
+                    message: Internal Error
+          headers:
+            APIGW-Exception:
+              $ref: '#/components/headers/ExceptionOptional'
+            APIGW-Exception-Code:
+              $ref: '#/components/headers/ExceptionCodeOptional'
+            APIGW-Exception-System:
+              $ref: '#/components/headers/ExceptionSystemOptional'
+            Content-Type:
+              $ref: '#/components/headers/ContentTypeOptional'
+components:
+  parameters:
+    APIGWTrackingHeader:
+      name: APIGW-Tracking-Header
+      in: header
+      required: true
+      description: >-
+        A unique reference used to track the transaction end to end. The
+        recommended format is UUID (a 36-character alphanumeric string
+        "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX").
+      schema:
+        type: string
+        example: 96bb97fa-b941-46bb-8c4e-86c616c28a13
+        pattern: ^[\w.~:@-]{1,255}$
+    JSONContentType:
+      name: Content-Type
+      in: header
+      description: The only supported format for the request body is 'application/json'.
+      required: true
+      schema:
+        type: string
+        example: application/json
+  schemas:
+    getServiceAccountDetailsRequest:
+      type: object
+      description: ""
+      properties:
+        orderId:
+          type: string
+          description: ""
+    getServiceAccountDetailsResponse:
+      type: array
+      description: ''
+      items:
+        type: object
+        description: ''
+        properties:
+          customerServiceAccountId:
+            type: string
+            description: ""
+    failureResponse:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          description: Represents the error code.
+        message:
+          type: string
+          description: Represents the error message.
+  headers:
+    Exception:
+      schema:
+        type: string
+      description: Header carrying the message of the exception.
+      required: true
+    ExceptionCode:
+      schema:
+        type: string
+      description: Header carrying the code of the exception.
+      required: true
+    ExceptionSystem:
+      schema:
+        type: string
+      description: Header carrying the system from which the exception has originated.
+      required: true
+    ContentType:
+      schema:
+        type: string
+      description: This indicates the format of the error response.
+      required: true
+    ExceptionOptional:
+      schema:
+        type: string
+      description: Header carrying the message of the exception.
+    ExceptionCodeOptional:
+      schema:
+        type: string
+      description: Header carrying the code of the exception.
+    ExceptionSystemOptional:
+      schema:
+        type: string
+      description: Header carrying the system from which the exception has originated.
+    ContentTypeOptional:
+      schema:
+        type: string
+      description: This indicates the format of the error response.
+  responses:
+    APIGWUnauthorized:
+      description: >
+        Unauthorized
+
+
+        | Code | Message | Description |
+
+        | ---- | ------- | ----------- |
+
+        | 40 | Missing credentials | The <i>Authorization</i> parameter is
+        missing. |
+
+        | 41 | Invalid credentials | The <i>Authorization</i> parameter is not
+        valid. |
+
+        | 42 | Expired credentials | Renew the access token using the OAuth API
+        and try again. |
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/failureResponse'
+          example:
+            code: '41'
+            message: Invalid credentials
+      headers:
+        APIGW-Exception:
+          $ref: '#/components/headers/Exception'
+        APIGW-Exception-Code:
+          $ref: '#/components/headers/ExceptionCode'
+        APIGW-Exception-System:
+          $ref: '#/components/headers/ExceptionSystem'
+        Content-Type:
+          $ref: '#/components/headers/ContentType'
+    APIGWAccessDenied:
+      description: >
+        Forbidden
+
+
+        | Code | Message | Description |
+
+        | ---- | ------- | ----------- |
+
+        | 50 | Access denied | The client application is not authorised to call
+        this resource. |
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/failureResponse'
+          example:
+            code: '50'
+            message: Access denied
+      headers:
+        APIGW-Exception:
+          $ref: '#/components/headers/Exception'
+        APIGW-Exception-Code:
+          $ref: '#/components/headers/ExceptionCode'
+        APIGW-Exception-System:
+          $ref: '#/components/headers/ExceptionSystem'
+        Content-Type:
+          $ref: '#/components/headers/ContentType'
+    APIGWMethodNotAllowed:
+      description: >
+        Method Not Allowed
+
+
+        | Code | Message   | Description |
+
+        | ---- | -------   | ----------- |
+
+        | 61 | Method not allowed | The requested method is not supported by
+        this resource. |   
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/failureResponse'
+          example:
+            code: '61'
+            message: Method not allowed
+      headers:
+        APIGW-Exception:
+          $ref: '#/components/headers/Exception'
+        APIGW-Exception-Code:
+          $ref: '#/components/headers/ExceptionCode'
+        APIGW-Exception-System:
+          $ref: '#/components/headers/ExceptionSystem'
+        Content-Type:
+          $ref: '#/components/headers/ContentType'
+    APIGWUnsupportedType:
+      description: >
+        Unsupported Media Type
+
+
+        | Code | Message   | Description |
+
+        | ---- | -------   | ----------- |
+
+        | 68 | Unsupported media type | The request body does not match a
+        supported content-type. |   
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/failureResponse'
+          example:
+            code: '68'
+            message: Unsupported media type
+      headers:
+        APIGW-Exception:
+          $ref: '#/components/headers/Exception'
+        APIGW-Exception-Code:
+          $ref: '#/components/headers/ExceptionCode'
+        APIGW-Exception-System:
+          $ref: '#/components/headers/ExceptionSystem'
+        Content-Type:
+          $ref: '#/components/headers/ContentType'
+    APIGWTooManyRequests:
+      description: >
+        Forbidden
+
+
+        | Code | Message | Description |
+
+        | ---- | ------- | ----------- |
+
+        | 53 | Too many requests | The client application has made too many
+        requests in a short time; please try again later. |
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/failureResponse'
+          example:
+            code: '53'
+            message: Too many requests
+      headers:
+        APIGW-Exception:
+          $ref: '#/components/headers/Exception'
+        APIGW-Exception-Code:
+          $ref: '#/components/headers/ExceptionCode'
+        APIGW-Exception-System:
+          $ref: '#/components/headers/ExceptionSystem'
+        Content-Type:
+          $ref: '#/components/headers/ContentType'

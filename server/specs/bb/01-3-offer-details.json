@@ -1,0 +1,204 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Get Offer Details API",
+    "description": "Retrieve detailed offer information from Vlocity catalogue using an offer code.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/bt-business/v3/vlocity-catalogues/catalogs/{catalogCode}/offers/{offerCode}": {
+      "get": {
+        "tags": [
+          "Offers"
+        ],
+        "summary": "Get Offer Details",
+        "description": "Returns detailed information about a specific offer including pricing, attributes, child products, product groups, and Add to Basket actions.",
+        "operationId": "getOfferDetails",
+        "parameters": [
+          {
+            "name": "catalogCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "CTLG_SME_Digital_BroadbandOnly"
+          },
+          {
+            "name": "offerCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "V0002358"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Offer details returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetOfferDetailsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Offer not found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "GetOfferDetailsResponse": {
+        "type": "object",
+        "properties": {
+          "contextKey": {
+            "type": "string",
+            "example": "583c843930313397d6e7bc287b30e4b4"
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "offerDetails": {
+                "type": "object",
+                "properties": {
+                  "offer": {
+                    "$ref": "#/components/schemas/Offer"
+                  }
+                }
+              }
+            }
+          },
+          "errorCode": {
+            "type": "string",
+            "example": "INVOKE-200"
+          },
+          "error": {
+            "type": "string",
+            "example": "OK"
+          }
+        }
+      },
+      "Offer": {
+        "type": "object",
+        "properties": {
+          "Name": {
+            "type": "string",
+            "example": "Full Fibre 100 Essential"
+          },
+          "ProductCode": {
+            "type": "string",
+            "example": "V0002358"
+          },
+          "Product2Id": {
+            "type": "string"
+          },
+          "PricebookEntryId": {
+            "type": "string"
+          },
+          "Quantity": {
+            "type": "integer",
+            "example": 1
+          },
+          "IsActive": {
+            "type": "boolean",
+            "example": true
+          },
+          "offerType": {
+            "type": "string",
+            "example": "Product"
+          },
+          "addtocart": {
+            "$ref": "#/components/schemas/AddToCartAction"
+          },
+          "priceResult": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriceResult"
+            }
+          },
+          "AttributeCategory": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "childProducts": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "productGroups": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "AddToCartAction": {
+        "type": "object",
+        "properties": {
+          "rest": {
+            "type": "object",
+            "properties": {
+              "method": {
+                "type": "string",
+                "example": "POST"
+              },
+              "link": {
+                "type": "string",
+                "example": "v3/catalogs/CTLG_SME_Digital_BroadbandOnly/basket"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "basketAction": {
+                    "type": "string",
+                    "example": "AddWithNoConfig"
+                  },
+                  "offer": {
+                    "type": "string",
+                    "example": "V0002358"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "PriceResult": {
+        "type": "object",
+        "properties": {
+          "Amount__c": {
+            "type": "number"
+          },
+          "ChargeType__c": {
+            "type": "string"
+          },
+          "RecurringFrequency__c": {
+            "type": "string"
+          },
+          "DisplayText__c": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  }
+}

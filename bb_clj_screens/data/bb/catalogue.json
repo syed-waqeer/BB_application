@@ -1,0 +1,1382 @@
+{
+  "_source": "ASSUMED: built by scripts/build_bb_data.py from BB screenshots (prices from 03/04/07/08). No BB data was captured.",
+  "plans": [
+    {
+      "type": "Essential",
+      "productCode": "BB-ESS-100",
+      "description": "Basics brilliantly done.",
+      "imageUrl": "",
+      "minQuantity": 1,
+      "prices": [
+        {
+          "attributes": {
+            "contractTerm": "36",
+            "volume": "Per User"
+          },
+          "currency": "GBP",
+          "oneOffPrice": 0,
+          "recurringPrice": 24.71
+        }
+      ]
+    },
+    {
+      "type": "Enhanced",
+      "productCode": "BB-ENH-500",
+      "description": "An unbreakable connection.",
+      "imageUrl": "",
+      "minQuantity": 1,
+      "prices": [
+        {
+          "attributes": {
+            "contractTerm": "36",
+            "volume": "Per User"
+          },
+          "currency": "GBP",
+          "oneOffPrice": 0,
+          "recurringPrice": 30.71
+        }
+      ]
+    },
+    {
+      "type": "Pro",
+      "productCode": "BB-PRO-900",
+      "description": "Smart, powerful performance.",
+      "imageUrl": "",
+      "minQuantity": 1,
+      "prices": [
+        {
+          "attributes": {
+            "contractTerm": "36",
+            "volume": "Per User"
+          },
+          "currency": "GBP",
+          "oneOffPrice": 0,
+          "recurringPrice": 36.48
+        }
+      ]
+    }
+  ],
+  "equipmentPrices": [
+    {
+      "attributes": {
+        "volume": "Per Location",
+        "minQuantity": "1",
+        "maxQuantity": "99999"
+      },
+      "currency": "GBP",
+      "oneOffPrice": 5.95,
+      "recurringPrice": 0
+    }
+  ],
+  "additionalNo": {
+    "productCode": "V0002595",
+    "maxQuantity": 1,
+    "minQuantity": 1,
+    "prices": [
+      {
+        "attributes": {
+          "volume": "Per Quantity"
+        },
+        "currency": "GBP",
+        "oneOffPrice": 0,
+        "recurringPrice": 0.75
+      }
+    ]
+  },
+  "addOns": [
+    {
+      "categoryName": "Equipment",
+      "subCategories": [
+        {
+          "subCategoryName": "Hubs & Wi-Fi",
+          "products": [
+            {
+              "productCode": "BB-HW-SH3",
+              "type": "Smart Hub 3",
+              "description": "Our most advanced business hub, with Wi-Fi 6 and guest Wi-Fi.",
+              "imageUrl": "",
+              "prices": [
+                {
+                  "attributes": {
+                    "volume": "Per Quantity"
+                  },
+                  "currency": "GBP",
+                  "oneOffPrice": 99,
+                  "recurringPrice": 0
+                }
+              ]
+            },
+            {
+              "productCode": "BB-HW-CWF",
+              "type": "Complete Wi-Fi Plus disc",
+              "description": "Wi-Fi booster disc that extends coverage to every corner of your premises.",
+              "imageUrl": "",
+              "prices": [
+                {
+                  "attributes": {
+                    "volume": "Per Quantity"
+                  },
+                  "currency": "GBP",
+                  "oneOffPrice": 49,
+                  "recurringPrice": 0
+                }
+              ]
+            },
+            {
+              "productCode": "BB-HW-HBU",
+              "type": "Hybrid Backup 4G unit",
+              "description": "Automatically switches to EE 4G if your broadband line ever drops.",
+              "imageUrl": "",
+              "prices": [
+                {
+                  "attributes": {
+                    "volume": "Per Quantity"
+                  },
+                  "currency": "GBP",
+                  "oneOffPrice": 59,
+                  "recurringPrice": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "subCategoryName": "Phones",
+          "products": [
+            {
+              "productCode": "V0002597",
+              "type": "Yealink W73P",
+              "description": "Cordless IP Phone system that connects up to 10 handsets in total (within 50 metres). This is the base you’ll need to connect and charge any additional handsets.",
+              "childProducts": [],
+              "prices": [
+                {
+                  "attributes": {
+                    "volume": "Per Quantity"
+                  },
+                  "currency": "GBP",
+                  "oneOffPrice": 100,
+                  "recurringPrice": 0
+                }
+              ],
+              "attributes": [
+                {
+                  "FV_manufacturerName": "Yealink"
+                },
+                {
+                  "itemCode": "112128"
+                }
+              ]
+            },
+            {
+              "productCode": "V0002597",
+              "type": "Yealink T34W",
+              "description": "Cost effective office phone that can connect via Wi-Fi.",
+              "childProducts": [],
+              "prices": [
+                {
+                  "attributes": {
+                    "volume": "Per Quantity"
+                  },
+                  "currency": "GBP",
+                  "oneOffPrice": 75,
+                  "recurringPrice": 0
+                }
+              ],
+              "attributes": [
+                {
+                  "FV_manufacturerName": "Yealink"
+                },
+                {
+                  "itemCode": "028354"
+                }
+              ]
+            },
+            {
+              "productCode": "V0002597",
+              "type": "Yealink T73W",
+              "description": "Professional IP phone with colour display and integrated Wi-Fi for modern offices",
+              "childProducts": [],
+              "prices": [
+                {
+                  "attributes": {
+                    "volume": "Per Quantity"
+                  },
+                  "currency": "GBP",
+                  "oneOffPrice": 100,
+                  "recurringPrice": 0
+                }
+              ],
+              "attributes": [
+                {
+                  "FV_manufacturerName": "Yealink"
+                },
+                {
+                  "itemCode": "070922"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "categoryName": "Applications",
+      "subCategories": [
+        {
+          "subCategoryName": "Broadband Add On",
+          "products": [
+            {
+              "productCode": "BB-AO-SIP1",
+              "type": "Static IP (1 address)",
+              "description": "Access your servers, services and devices remotely with a single IP address.",
+              "imageUrl": "",
+              "prices": [
+                {
+                  "attributes": {
+                    "volume": "Per Quantity"
+                  },
+                  "currency": "GBP",
+                  "oneOffPrice": 0,
+                  "recurringPrice": 5
+                }
+              ]
+            },
+            {
+              "productCode": "BB-AO-SIP5",
+              "type": "Static IP (5 addresses)",
+              "description": "Five static IP addresses for multiple servers or services.",
+              "imageUrl": "",
+              "prices": [
+                {
+                  "attributes": {
+                    "volume": "Per Quantity"
+                  },
+                  "currency": "GBP",
+                  "oneOffPrice": 0,
+                  "recurringPrice": 12.5
+                }
+              ]
+            },
+            {
+              "productCode": "BB-AO-HBK",
+              "type": "Hybrid Backup",
+              "description": "No loss of service: switches to EE 4G automatically.",
+              "imageUrl": "",
+              "prices": [
+                {
+                  "attributes": {
+                    "volume": "Per Quantity"
+                  },
+                  "currency": "GBP",
+                  "oneOffPrice": 0,
+                  "recurringPrice": 10
+                }
+              ]
+            },
+            {
+              "productCode": "BB-AO-CWF",
+              "type": "Complete Wi-Fi Plus",
+              "description": "Guaranteed Wi-Fi coverage with booster discs.",
+              "imageUrl": "",
+              "prices": [
+                {
+                  "attributes": {
+                    "volume": "Per Quantity"
+                  },
+                  "currency": "GBP",
+                  "oneOffPrice": 0,
+                  "recurringPrice": 15
+                }
+              ]
+            },
+            {
+              "productCode": "BB-AO-WSC",
+              "type": "Wi-Fi Security Controls",
+              "description": "Content controls and web threat protection for your network.",
+              "imageUrl": "",
+              "prices": [
+                {
+                  "attributes": {
+                    "volume": "Per Quantity"
+                  },
+                  "currency": "GBP",
+                  "oneOffPrice": 0,
+                  "recurringPrice": 3
+                }
+              ]
+            },
+            {
+              "productCode": "BB-AO-PRC",
+              "type": "Prompt Care",
+              "description": "Next day fault fixes.",
+              "imageUrl": "",
+              "prices": [
+                {
+                  "attributes": {
+                    "volume": "Per Quantity"
+                  },
+                  "currency": "GBP",
+                  "oneOffPrice": 0,
+                  "recurringPrice": 8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "categoryName": "ExpertSetup",
+      "subCategories": [
+        {
+          "subCategoryName": "Installation",
+          "products": [
+            {
+              "productCode": "BB-IN-SMI",
+              "type": "Standard Managed Install",
+              "description": "An engineer connects your line; you plug in your hub. Included.",
+              "imageUrl": "",
+              "prices": [
+                {
+                  "attributes": {
+                    "volume": "Per Quantity",
+                    "defaultUsers": "999",
+                    "pricePerUnit": "0"
+                  },
+                  "currency": "GBP",
+                  "oneOffPrice": 0,
+                  "recurringPrice": 0
+                }
+              ]
+            },
+            {
+              "productCode": "BB-IN-ENG",
+              "type": "Engineer install and setup",
+              "description": "£99 for up to 5 users, then £10 per additional user. Engineer sets up hub, Wi-Fi and phones.",
+              "imageUrl": "",
+              "prices": [
+                {
+                  "attributes": {
+                    "volume": "Per Quantity",
+                    "defaultUsers": "5",
+                    "pricePerUnit": "10"
+                  },
+                  "currency": "GBP",
+                  "oneOffPrice": 99,
+                  "recurringPrice": 0
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "moreDetailsModalData": {
+    "Essential": {
+      "price": 0,
+      "moreDetails": {
+        "featuresSummary": {
+          "text": "The perfect fit for cost-conscious businesses with big ambitions.",
+          "size": 20,
+          "weight": 400,
+          "color": "#000"
+        },
+        "featuresList": [
+          {
+            "featuresListHeading": {
+              "text": "Essential plans include:",
+              "size": 20,
+              "weight": 700,
+              "color": "#000"
+            },
+            "featureListItems": [
+              {
+                "description": {
+                  "text": "Unlimited data and free guest Wi-Fi",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#2A2A2A"
+                },
+                "heading": null
+              },
+              {
+                "description": {
+                  "text": "Minimum speed guarantee",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#2A2A2A"
+                },
+                "heading": null
+              },
+              {
+                "description": {
+                  "text": "24/7 support and security controls",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#2A2A2A"
+                },
+                "heading": null
+              },
+              {
+                "description": {
+                  "text": "Smart Hub 3",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#2A2A2A"
+                },
+                "heading": null
+              },
+              {
+                "description": {
+                  "text": "Full Fibre, 104Mbps average download",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#2A2A2A"
+                },
+                "heading": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "Enhanced": {
+      "price": 0,
+      "moreDetails": {
+        "featuresSummary": {
+          "text": "Broadband you can depend on, automatically switching to EE 4G if there's ever a problem.",
+          "size": 20,
+          "weight": 400,
+          "color": "#000"
+        },
+        "featuresList": [
+          {
+            "featuresListHeading": {
+              "text": "Enhanced plans include:",
+              "size": 20,
+              "weight": 700,
+              "color": "#000"
+            },
+            "featureListItems": [
+              {
+                "description": {
+                  "text": "Hybrid Backup means no loss of service",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#2A2A2A"
+                },
+                "heading": null
+              },
+              {
+                "description": {
+                  "text": "Free 4G connection before installation",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#2A2A2A"
+                },
+                "heading": null
+              },
+              {
+                "description": {
+                  "text": "Get a free static IP address",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#2A2A2A"
+                },
+                "heading": null
+              },
+              {
+                "description": {
+                  "text": "Everything in Essential",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#2A2A2A"
+                },
+                "heading": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "Pro": {
+      "price": 0,
+      "moreDetails": {
+        "featuresSummary": {
+          "text": "Coverage that's second to none with Complete Wi-Fi Plus, and our most advanced hub yet.",
+          "size": 20,
+          "weight": 400,
+          "color": "#000"
+        },
+        "featuresList": [
+          {
+            "featuresListHeading": {
+              "text": "Pro plans include:",
+              "size": 20,
+              "weight": 700,
+              "color": "#000"
+            },
+            "featureListItems": [
+              {
+                "description": {
+                  "text": "Guaranteed Wi-Fi coverage",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#2A2A2A"
+                },
+                "heading": null
+              },
+              {
+                "description": {
+                  "text": "Wi-Fi booster extenders and Smart Hub 3",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#2A2A2A"
+                },
+                "heading": null
+              },
+              {
+                "description": {
+                  "text": "Next day fault fixes with Prompt Care",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#2A2A2A"
+                },
+                "heading": null
+              },
+              {
+                "description": {
+                  "text": "Full Fibre, 910Mbps average download",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#2A2A2A"
+                },
+                "heading": null
+              },
+              {
+                "description": {
+                  "text": "Everything in Enhanced",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#2A2A2A"
+                },
+                "heading": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "Yealink W73P": {
+      "price": 0,
+      "moreDetails": {
+        "featuresSummary": {
+          "text": "Cordless IP Phone system that connects up to 10 handsets in total (within 50 metres). This is the base you’ll need to connect and charge any additional Yealink W73H handsets.",
+          "size": 20,
+          "weight": 400,
+          "color": "#000000"
+        },
+        "featuresList": [
+          {
+            "featuresListHeading": null,
+            "featureListItems": [
+              {
+                "icon": {
+                  "icon": "btTickAlt2Px",
+                  "color": "brand",
+                  "size": 30,
+                  "isInline": true
+                },
+                "description": {
+                  "text": "1 Yealink W73H handset included",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#000000"
+                },
+                "heading": null
+              },
+              {
+                "icon": {
+                  "icon": "btTickAlt2Px",
+                  "color": "brand",
+                  "size": 30,
+                  "isInline": true
+                },
+                "description": {
+                  "text": "Connect up to 9 additional handsets",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#000000"
+                },
+                "heading": null
+              },
+              {
+                "icon": {
+                  "icon": "btTickAlt2Px",
+                  "color": "brand",
+                  "size": 30,
+                  "isInline": true
+                },
+                "description": {
+                  "text": "Base station connects directly into an Ethernet port on your network router or switch",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#000000"
+                },
+                "heading": null
+              },
+              {
+                "icon": {
+                  "icon": "btTickAlt2Px",
+                  "color": "brand",
+                  "size": 30,
+                  "isInline": true
+                },
+                "description": {
+                  "text": "Clear and stable HD voice communications",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#000000"
+                },
+                "heading": null
+              },
+              {
+                "icon": {
+                  "icon": "btTickAlt2Px",
+                  "color": "brand",
+                  "size": 30,
+                  "isInline": true
+                },
+                "description": {
+                  "text": "Flexible Noise reduction",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#000000"
+                },
+                "heading": null
+              },
+              {
+                "icon": {
+                  "icon": "btTickAlt2Px",
+                  "color": "brand",
+                  "size": 30,
+                  "isInline": true
+                },
+                "description": {
+                  "text": "35 hours of talk time",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#000000"
+                },
+                "heading": null
+              },
+              {
+                "icon": {
+                  "icon": "btTickAlt2Px",
+                  "color": "brand",
+                  "size": 30,
+                  "isInline": true
+                },
+                "description": {
+                  "text": "400 hours standby time",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#000000"
+                },
+                "heading": null
+              },
+              {
+                "icon": {
+                  "icon": "btTickAlt2Px",
+                  "color": "brand",
+                  "size": 30,
+                  "isInline": true
+                },
+                "description": {
+                  "text": "1.8 inch colour screen",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#000000"
+                },
+                "heading": null
+              },
+              {
+                "icon": {
+                  "icon": "btTickAlt2Px",
+                  "color": "brand",
+                  "size": 30,
+                  "isInline": true
+                },
+                "description": {
+                  "text": "Hearing Aid Compatible",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#000000"
+                },
+                "heading": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "Yealink T34W": {
+      "price": 0,
+      "moreDetails": {
+        "featuresSummary": {
+          "text": "  Cost effective office phone, that can connect via Wi-Fi",
+          "size": 20,
+          "weight": 400,
+          "color": "#000000"
+        },
+        "featuresList": [
+          {
+            "featuresListHeading": null,
+            "featureListItems": [
+              {
+                "icon": {
+                  "icon": "btTickAlt2Px",
+                  "color": "brand",
+                  "size": 30,
+                  "isInline": true
+                },
+                "description": {
+                  "text": "2.4 inch colour screen",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#000000"
+                },
+                "heading": null
+              },
+              {
+                "icon": {
+                  "icon": "btTickAlt2Px",
+                  "color": "brand",
+                  "size": 30,
+                  "isInline": true
+                },
+                "description": {
+                  "text": "Dual Band 2.4G/5G Wifi",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#000000"
+                },
+                "heading": null
+              },
+              {
+                "icon": {
+                  "icon": "btTickAlt2Px",
+                  "color": "brand",
+                  "size": 30,
+                  "isInline": true
+                },
+                "description": {
+                  "text": "HD Voice",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#000000"
+                },
+                "heading": null
+              },
+              {
+                "icon": {
+                  "icon": "btTickAlt2Px",
+                  "color": "brand",
+                  "size": 30,
+                  "isInline": true
+                },
+                "description": {
+                  "text": "Not compatible with an expansion module",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#000000"
+                },
+                "heading": null
+              },
+              {
+                "icon": {
+                  "icon": "btTickAlt2Px",
+                  "color": "brand",
+                  "size": 30,
+                  "isInline": true
+                },
+                "description": {
+                  "text": "USB port",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#000000"
+                },
+                "heading": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "Yealink T73W": {
+      "price": 0,
+      "moreDetails": {
+        "featuresSummary": {
+          "text": "Professional IP phone with colour display and integrated Wi-Fi for modern offices",
+          "size": 20,
+          "weight": 400,
+          "color": "#000000"
+        },
+        "featuresList": [
+          {
+            "featuresListHeading": null,
+            "featureListItems": [
+              {
+                "icon": {
+                  "icon": "btTickAlt2Px",
+                  "color": "brand",
+                  "size": 30,
+                  "isInline": true
+                },
+                "description": {
+                  "text": "All-in-one modern business phone with slimmer body and colour display",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#000000"
+                },
+                "heading": null
+              },
+              {
+                "icon": {
+                  "icon": "btTickAlt2Px",
+                  "color": "brand",
+                  "size": 30,
+                  "isInline": true
+                },
+                "description": {
+                  "text": "T7 series prevent tampering, unauthorised access, attacks and protect user data with enterprise-grade security",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#000000"
+                },
+                "heading": null
+              },
+              {
+                "icon": {
+                  "icon": "btTickAlt2Px",
+                  "color": "brand",
+                  "size": 30,
+                  "isInline": true
+                },
+                "description": {
+                  "text": "Dual Band 2.4G/5G Wi-Fi",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#000000"
+                },
+                "heading": null
+              },
+              {
+                "icon": {
+                  "icon": "btTickAlt2Px",
+                  "color": "brand",
+                  "size": 30,
+                  "isInline": true
+                },
+                "description": {
+                  "text": "2.8 inch colour screen",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#000000"
+                },
+                "heading": null
+              },
+              {
+                "icon": {
+                  "icon": "btTickAlt2Px",
+                  "color": "brand",
+                  "size": 30,
+                  "isInline": true
+                },
+                "description": {
+                  "text": "HD Voice and Smart Noise Filtering",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#000000"
+                },
+                "heading": null
+              },
+              {
+                "icon": {
+                  "icon": "btTickAlt2Px",
+                  "color": "brand",
+                  "size": 30,
+                  "isInline": true
+                },
+                "description": {
+                  "text": "Accessibility mode options and light/dark mode for a user-friendly experience",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#000000"
+                },
+                "heading": null
+              },
+              {
+                "icon": {
+                  "icon": "btTickAlt2Px",
+                  "color": "brand",
+                  "size": 30,
+                  "isInline": true
+                },
+                "description": {
+                  "text": "USB port",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#000000"
+                },
+                "heading": null
+              },
+              {
+                "icon": {
+                  "icon": "btTickAlt2Px",
+                  "color": "brand",
+                  "size": 30,
+                  "isInline": true
+                },
+                "description": {
+                  "text": "Compatible with Yealink expansion modules",
+                  "size": 20,
+                  "weight": 400,
+                  "color": "#000000"
+                },
+                "heading": null
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "addOnsDetails": {
+    "title": "Choose add-ons",
+    "metadata": {
+      "_id": "4a0e04e6-31d4-402b-ab55-b35e5a09475e",
+      "pageTitle": "Digital Voice - Add ons"
+    },
+    "description": {
+      "plaintext": "Add to your order any extra items you need, such as headsets, phones and applications."
+    },
+    "initialCategoryName": "Equipment",
+    "initialSubCategoryName": "Phones",
+    "phone": {
+      "description": {
+        "plaintext": "Phones work with your Digital Line. You can add more phones later from your Business Portal."
+      },
+      "variant": "info",
+      "iconAlignment": "top"
+    },
+    "webExBasicsForExtra": {
+      "description": {
+        "plaintext": ""
+      },
+      "variant": "info",
+      "iconAlignment": "top"
+    },
+    "addOnsNotificationCardCategory": {
+      "phones": "Phones",
+      "headsets": "Headsets"
+    },
+    "product": {
+      "extra": "Extra",
+      "enhanced": "Enhanced",
+      "application": {
+        "category": "Applications",
+        "subCategory": "Voice Add On",
+        "addOns": {
+          "basic": "Webex Basic",
+          "standard": "Webex Standard"
+        }
+      },
+      "equipment": {
+        "phone": "Phone",
+        "phoneCode": "V0002597",
+        "headset": "Headset",
+        "headsetCode": "V0002598",
+        "headsetCableCode": "V0003379"
+      }
+    },
+    "addonsConstant": {
+      "quantity": "Quantity",
+      "userPerMonth": "a user/month",
+      "seeMoreDetails": "See more details",
+      "seeWebexBasicDetails": "See more Webex Basic features",
+      "seeWebexStandardDetails": "See more Webex Standard features",
+      "perItem": "per item",
+      "choiceOfCable": "Choice of cable required"
+    },
+    "iconList": {
+      "icons": [
+        {
+          "variant": "error",
+          "size": 24,
+          "component": "BtIconAlert",
+          "color": "statusRed",
+          "background": "transparent",
+          "dismissComponent": null
+        },
+        {
+          "variant": "info",
+          "size": 24,
+          "component": "BtIconInfo",
+          "color": "auto",
+          "background": "#b4ecf83d",
+          "dismissComponent": null
+        },
+        {
+          "variant": "normal",
+          "size": 24,
+          "component": "BtIconCalender",
+          "color": "brand",
+          "background": "transparent",
+          "dismissComponent": null
+        },
+        {
+          "variant": "clock",
+          "size": 24,
+          "component": "BtIconClock",
+          "color": "brand",
+          "background": "transparent",
+          "dismissComponent": null
+        },
+        {
+          "variant": "bill",
+          "size": 24,
+          "component": "BtIconDocumentBills",
+          "color": "brand",
+          "background": "transparent",
+          "dismissComponent": null
+        },
+        {
+          "variant": "grey",
+          "size": 24,
+          "component": "BtIconInfo",
+          "color": "auto",
+          "background": "#F0F0F0",
+          "dismissComponent": null
+        },
+        {
+          "variant": "note",
+          "size": 24,
+          "component": "BtIconAlert",
+          "color": "auto",
+          "background": "#fffee7",
+          "dismissComponent": "BtIconCrossAlt2Px"
+        },
+        {
+          "variant": "tick",
+          "size": 24,
+          "component": "BtIconTick",
+          "color": "brand",
+          "background": "transparent",
+          "dismissComponent": null
+        }
+      ]
+    }
+  },
+  "commonCompContent": {
+    "pageStepperData": {
+      "pageInfo": [
+        {
+          "title": "Packages",
+          "href": "./plans/",
+          "nextPage": "./add-ons",
+          "prePage": "./"
+        },
+        {
+          "title": "Add-ons",
+          "href": "./add-ons/",
+          "nextPage": "./your-details/",
+          "prePage": "./plans/"
+        },
+        {
+          "title": "Your details",
+          "href": "./your-details/",
+          "nextPage": "./authorisation/",
+          "prePage": "./add-ons/"
+        },
+        {
+          "title": "Authorisation",
+          "href": "./authorisation/",
+          "nextPage": "./payment/",
+          "prePage": "./your-details/"
+        },
+        {
+          "title": "Payment",
+          "href": "./payment/",
+          "nextPage": "./order-details/",
+          "prePage": "./authorisation/"
+        },
+        {
+          "title": "Order confirmation",
+          "href": "./order-details/",
+          "nextPage": "./plans/",
+          "prePage": "./payment"
+        }
+      ],
+      "pagesPath": {
+        "noPage": "",
+        "plans": "./plans/",
+        "addOns": "./add-ons/",
+        "devices": "./devices/",
+        "numbers": "./numbers/",
+        "yourDetails": "./your-details/",
+        "authorisation": "./authorisation/",
+        "delivery": "./delivery/",
+        "payment": "./payment/",
+        "orderDetails": "./order-details/"
+      },
+      "navigationButton": {
+        "downloadMyBasketLabel": "Download my basket",
+        "goToPackagesLabel": "Go to packages",
+        "goToAddOnsLabel": "Go to add-ons",
+        "goToYourDetailsLabel": "Go to your details",
+        "goToAuthorisationLabel": "Go to authorisation",
+        "goToPaymentLabel": "Go to payment",
+        "gotToConfirmMyOrderLabel": "Confirm my order",
+        "goBackLabel": "Go back",
+        "goBackToPackagesLabel": "Go back to packages",
+        "goBackToAddOnsLabel": "Go back to add-ons",
+        "goBackToYourDetailsLabel": "Go back to your details",
+        "goBackToAuthorisationLabel": "Go back to authorisation",
+        "goBackToPaymentLabel": "Go back to payment"
+      },
+      "preContractSummaryConfirmation": {
+        "plaintext": "When you hit Confirm my order, you confirm we’ve provided your pre-contract summary and contract information.",
+        "html": "<p>When you hit <strong>Confirm my order</strong>, you confirm we’ve provided your pre-contract summary and contract information.</p>"
+      }
+    },
+    "notificationListData": {
+      "billingInfoBanner": {
+        "title": "Billing info",
+        "description": {
+          "html": "<p>You can access and change your Direct Debit preferences under the ‘Pay bills’ section of your BT account.</p>\n",
+          "markdown": "You can access and change your Direct Debit preferences under the 'Pay bills' section of your BT account.\n",
+          "plaintext": "You can access and change your Direct Debit preferences under the ‘Pay bills’ section of your BT account.",
+          "json": [
+            {
+              "nodeType": "paragraph",
+              "content": [
+                {
+                  "nodeType": "text",
+                  "value": "You can access and change your Direct Debit preferences under the ‘Pay bills’ section of your BT account."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "availabilityInfoBannerForNewUser": {
+        "title": "Availability info",
+        "description": {
+          "html": "<p>This product is only available for existing BT Business customers who do not need to port numbers. It’ll be ready for new customers and those who need to port very soon. You can continue to browse our packages and add-ons.</p>\n",
+          "markdown": "This product is only available for existing BT Business customers who do not need to port numbers. It'll be ready for new customers and those who need to port very soon. You can continue to browse our packages and add-ons.\n",
+          "plaintext": "This product is only available for existing BT Business customers who do not need to port numbers. It’ll be ready for new customers and those who need to port very soon. You can continue to browse our packages and add-ons.",
+          "json": [
+            {
+              "nodeType": "paragraph",
+              "content": [
+                {
+                  "nodeType": "text",
+                  "value": "This product is only available for existing BT Business customers who do not need to port numbers. It’ll be ready for new customers and those who need to port very soon. You can continue to browse our packages and add-ons."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "availabilityInfoBannerForExistingUser": {
+        "title": "Availability info",
+        "description": {
+          "html": "<p>This product is only available for existing BT Business customers who do not need to port numbers. It’ll be ready for customers who need to port very soon.</p>\n",
+          "markdown": "This product is only available for existing BT Business customers who do not need to port numbers. It'll be ready for customers who need to port very soon.\n",
+          "plaintext": "This product is only available for existing BT Business customers who do not need to port numbers. It’ll be ready for customers who need to port very soon.",
+          "json": [
+            {
+              "nodeType": "paragraph",
+              "content": [
+                {
+                  "nodeType": "text",
+                  "value": "This product is only available for existing BT Business customers who do not need to port numbers. It’ll be ready for customers who need to port very soon."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "availabilityInfoBannerForPortIn": {
+        "title": "Availability info",
+        "description": {
+          "html": "<p>This product is only available for existing BT Business customers. It’ll be ready for new customers very soon. You can continue to browse our packages and add-ons.</p>\n",
+          "markdown": "This product is only available for existing BT Business customers. It'll be ready for new customers very soon. You can continue to browse our packages and add-ons.\n",
+          "plaintext": "This product is only available for existing BT Business customers. It’ll be ready for new customers very soon. You can continue to browse our packages and add-ons.",
+          "json": [
+            {
+              "nodeType": "paragraph",
+              "content": [
+                {
+                  "nodeType": "text",
+                  "value": "This product is only available for existing BT Business customers. It’ll be ready for new customers very soon. You can continue to browse our packages and add-ons."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "orderSummaryMobileViewData": {
+      "title": "Total",
+      "amountSymbol": "£",
+      "vatToggle": {
+        "id": "vat-pricing-switch",
+        "label": "VAT toggle",
+        "hideLabel": true,
+        "labelSize": "s",
+        "name": "VAT switch",
+        "statusText": "VAT inc"
+      },
+      "iconIfSummaryExpended": {
+        "icon": "BtIconChevronUp2Px",
+        "color": null,
+        "size": 24
+      },
+      "iconIfSummaryNotExpended": {
+        "icon": "BtIconChevronDown2Px",
+        "color": null,
+        "size": 24
+      },
+      "iconButtonText": null,
+      "iconButtonSize": "40"
+    },
+    "orderSummaryDesktopViewData": {
+      "mainHeading": "Order summary",
+      "vatToggle": {
+        "id": "vat-pricing-switch",
+        "label": "VAT toggle",
+        "hideLabel": true,
+        "labelSize": "s",
+        "name": "VAT switch",
+        "statusText": "VAT inc"
+      },
+      "orderSummaryHeadingSection": {
+        "headingBeforeSubmit": "Your order includes:",
+        "headingAfterSubmit": "Order summary",
+        "col2": "One-off",
+        "col3": "Monthly"
+      },
+      "orderSummaryPlanSection": {
+        "planType": "package",
+        "planUnit": "users",
+        "planUnitForExtra": null,
+        "planFormattedPriceIfZero": "--"
+      },
+      "orderSummaryAdditionalNumSection": {
+        "planType": "Additional numbers",
+        "planUnit": "numbers",
+        "planUnitForExtra": null,
+        "planFormattedPriceIfZero": "--"
+      },
+      "orderSummaryAddOnsSection": {
+        "planType": "Add-ons",
+        "planUnit": null,
+        "planUnitForExtra": "x",
+        "planFormattedPriceIfZero": "--"
+      },
+      "orderSummaryDeliverySection": {
+        "col1": "Delivery",
+        "col2": null,
+        "col3": "--"
+      },
+      "orderSummaryTotalHeadingVatEx": "Total (ex VAT)",
+      "orderSummaryTotalHeadingVatInc": "Total (inc VAT)",
+      "orderSummaryPaymentsBreakdown": {
+        "title": "Monthly payment increasing to:",
+        "subTittle": "Payment will be taken on the same day each month.",
+        "incrementalPriceForSmallCompany": 1,
+        "summaryExpressionWithVatEx": "$CURRENCY$PRICE on $DATE",
+        "summaryExpressionWithVatInc": "$CURRENCY$PRICE on $DATE (inc VAT)",
+        "priceRiseExplained": {
+          "id": null,
+          "summary": "Price rises explained",
+          "children": {
+            "html": "<p>Telecom providers often adjust their prices each year to manage rising operation costs </p>\n<p>We are committed to letting you know upfront, of annual price increases you may have during your minimum contract term, in pounds and pence.</p>\n",
+            "plaintext": "Telecom providers often adjust their prices each year to manage rising operation costs \n\nWe are committed to letting you know upfront, of annual price increases you may have during your minimum contract term, in pounds and pence."
+          },
+          "isOpen": false,
+          "iconPosition": "right",
+          "size": "s"
+        }
+      },
+      "orderSummaryPortInInfo": {
+        "title": "Port/transfer existing numbers",
+        "description": {
+          "html": null,
+          "plaintext": null
+        },
+        "variant": "tick",
+        "showToggleBtn": false,
+        "isDismissable": false,
+        "iconAlignment": null
+      },
+      "orderSummaryContractDuration": {
+        "title": "24 month contract",
+        "description": {
+          "html": null,
+          "plaintext": null
+        },
+        "variant": "normal",
+        "showToggleBtn": false,
+        "isDismissable": false,
+        "iconAlignment": null
+      }
+    },
+    "orderInProgressModalData": null
+  },
+  "timeoutModalData": [
+    {
+      "type": "sessionExpiredModalAfterDetails",
+      "title": "Your session has expired",
+      "message": {
+        "plaintext": "In order to protect customer details, we expire the session after 1 hour. \nWe’ll redirect you back to packages for you to try again.",
+        "html": "<p>In order to protect customer details, we expire the session after <strong>1 hour</strong>. <br>We’ll redirect you back to packages for you to try again.</p>"
+      },
+      "primaryButtonLabel": null,
+      "secondaryButtonLabel": "Okay"
+    },
+    {
+      "type": "sessionExpiredModalBeforeDetails",
+      "title": "Your session is about to expire",
+      "message": {
+        "plaintext": "Your current session will expire in $TIMER.\n\nTo continue the session, click Refresh.\nTo log out, click End session.",
+        "html": "<p>Your current session will expire in&nbsp;<strong>$TIMER</strong>.</p><p>To continue the session, click Refresh.<br>To log out, click End session.</p>"
+      },
+      "primaryButtonLabel": "End session",
+      "secondaryButtonLabel": "Refresh"
+    },
+    {
+      "type": "userInactiveModalAfterDetails",
+      "title": "Session has expired due to inactivity",
+      "message": {
+        "plaintext": "Please sign in and we’ll redirect you to the packages to try again.",
+        "html": "<p>Please sign in and we’ll redirect you to the packages to try again.</p>"
+      },
+      "primaryButtonLabel": null,
+      "secondaryButtonLabel": "Okay"
+    },
+    {
+      "type": "userInactiveModalBeforeDetails",
+      "title": "Your session is about to expire",
+      "message": {
+        "plaintext": "Your current session will expire in $TIMER due to inactivity.\n\nTo continue the session, click Refresh.\nTo log out, click End session.",
+        "html": "<p>Your current session will expire in&nbsp;<strong>$TIMER</strong> due to inactivity.</p><p>To continue the session, click Refresh.<br>To log out, click End session.</p>"
+      },
+      "primaryButtonLabel": "End session",
+      "secondaryButtonLabel": "Refresh"
+    }
+  ]
+}

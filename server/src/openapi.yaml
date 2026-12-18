@@ -1,0 +1,245 @@
+openapi: 3.0.3
+info:
+  title: BT Ordering Simulator API (Digital Voice + Business Broadband)
+  version: 0.1.0
+  description: |
+    Backend for the ordering-journey simulator used for demos and test practice.
+    **Journeys:** `dv` (Digital Voice for Business) and `bb` (Business Broadband).
+
+    **Payload origin**
+    - *Captured* (BT test environment, DV docx): address lookup, create_cart, manage_delivery_info,
+      order submission, searchTimeSlotsV2. Shapes kept as captured.
+    - *Assumed* (no capture available): catalogue/reference, quote, OTP, customer, credit check, orders,
+      and all BB data. See QUESTIONS.txt in the repo.
+
+    **Test data:** postcodes `AB10 1AU` (dv) and `SP2 0AX` (bb); OTP `9999`; credit check returns DECLINED when
+    the customer's last name is "Decline", REFERRED for "Refer".
+
+    **Errors** use `{ "error": { "code", "message", "details" } }`.
+servers:
+  - url: http://localhost:4000/api/v1
+security:
+  - ApiKey: []
+tags:
+  - name: Catalogue
+  - name: Address
+  - name: OTP
+  - name: Appointments
+  - name: Cart
+  - name: Orders
+paths:
+  /journeys:
+    get:
+      tags: [Catalogue]
+      summary: List journeys
+      responses: { "200": { description: Journeys } }
+  /journeys/{journey}/catalogue:
+    get:
+      tags: [Catalogue]
+      summary: Product catalogue (plans, add-ons, devices, setup, delivery tiers)
+      description: DV = captured page data (pageProps). BB = assumed, same shape.
+      parameters: [{ $ref: "#/components/parameters/Journey" }]
+      responses:
+        "200": { description: Catalogue }
+        "404": { $ref: "#/components/responses/Error" }
+  /journeys/{journey}/reference:
+    get:
+      tags: [Catalogue]
+      summary: Reference data (area codes, business types, titles, bundles, eligibility, limits, offers, contract)
+      parameters: [{ $ref: "#/components/parameters/Journey" }]
+      responses: { "200": { description: Reference data } }
+  /journeys/{journey}/quote:
+    post:
+      tags: [Catalogue]
+      summary: Price a basket without creating a cart (ASSUMED)
+      parameters: [{ $ref: "#/components/parameters/Journey" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, properties: { basket: { $ref: "#/components/schemas/Basket" } } } } }
+      responses:
+        "200": { description: Totals, content: { application/json: { schema: { $ref: "#/components/schemas/Totals" } } } }
+        "422": { $ref: "#/components/responses/Error" }
+  /addresses:
+    get:
+      tags: [Address]
+      summary: Address lookup by postcode (captured shape)
+      parameters:
+        - { name: postcode, in: query, required: true, schema: { type: string, example: AB10 1AU } }
+        - { name: addressSource, in: query, schema: { type: string, example: ROBT } }
+      responses:
+        "200": { description: "Array of BtGeographicAddress (empty when no match)" }
+        "400": { $ref: "#/components/responses/Error" }
+  /otp/send:
+    post:
+      tags: [OTP]
+      summary: Send a one-time passcode to a business email (ASSUMED)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [email], properties: { email: { type: string, example: varatesting1562@abcd.com } } } } } }
+      responses: { "200": { description: Sent }, "400": { $ref: "#/components/responses/Error" } }
+  /otp/verify:
+    post:
+      tags: [OTP]
+      summary: Verify the passcode (test code 9999; 5 attempts; 10 min expiry) (ASSUMED)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [email, code], properties: { email: { type: string }, code: { type: string, example: "9999" } } } } } }
+      responses:
+        "200": { description: Verified }
+        "400": { description: Incorrect code }
+        "404": { description: No code sent }
+        "410": { description: Expired }
+        "429": { description: Too many attempts }
+  /graphql:
+    post:
+      tags: [Appointments]
+      summary: searchTimeSlotsV2 (captured response shape)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [query], properties: { query: { type: string, example: "query searchTimeSlotsV2 { searchTimeSlotsV2 { availableTimeSlot { validFor { startDateTime endDateTime } } } }" } } } } } }
+      responses: { "200": { description: "{ data: { searchTimeSlotsV2: { availableTimeSlot: [...] } } }" } }
+  /carts:
+    post:
+      tags: [Cart]
+      summary: Create a cart (BT create_cart payload + journey + basket)
+      description: The server validates the basket against the catalogue and prices it. `operations` (captured create_cart shape) is stored as sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [journey, basket]
+              properties:
+                journey: { type: string, enum: [dv, bb] }
+                userType: { type: string, example: CREDENTIAL }
+                basket: { $ref: "#/components/schemas/Basket" }
+                operations: { type: array, items: { type: object } }
+      responses:
+        "201": { description: "{ createCart: { id }, cart }" }
+        "400": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /carts/{id}:
+    get:
+      tags: [Cart]
+      summary: Get a cart (basket, totals, customer, credit check, delivery, stored payloads)
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses: { "200": { description: Cart }, "404": { $ref: "#/components/responses/Error" } }
+  /carts/{id}/basket:
+    put:
+      tags: [Cart]
+      summary: Replace the basket and re-price (ASSUMED)
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { basket: { $ref: "#/components/schemas/Basket" } } } } } }
+      responses: { "200": { description: Cart }, "409": { $ref: "#/components/responses/Error" }, "422": { $ref: "#/components/responses/Error" } }
+  /carts/{id}/customer:
+    put:
+      tags: [Cart]
+      summary: Save customer / business details (email must be OTP-verified) (ASSUMED)
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Customer" } } } }
+      responses: { "200": { description: Cart }, "400": { $ref: "#/components/responses/Error" }, "403": { $ref: "#/components/responses/Error" } }
+  /carts/{id}/credit-check:
+    post:
+      tags: [Cart]
+      summary: Run the (simulated) credit check (ASSUMED)
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [dob, homeAddress, over3Years, consent]
+              properties:
+                dob: { type: string, example: "2000-11-01" }
+                homeAddress: { type: object }
+                over3Years: { type: boolean }
+                previousAddress: { type: object, nullable: true }
+                consent: { type: boolean, enum: [true] }
+      responses:
+        "200": { description: "{ result: PASSED | REFERRED | DECLINED, reference }" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /carts/{id}/delivery:
+    post:
+      tags: [Cart]
+      summary: manage_delivery_info (captured request and response shape)
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses: { "200": { description: "{ status: SUCCESS, results: [{ clientRef, action, error }] }" } }
+  /carts/{id}/submit:
+    post:
+      tags: [Cart]
+      summary: Order submission (captured shape) -> submitCart
+      description: Requires customer details, a credit check (sole traders), delivery (when devices), a start date not in the past.
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        "200": { description: "{ submitCart: { orderId, orderStatus: SUBMITTED, orderReferenceNumber } }" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /orders:
+    get:
+      tags: [Orders]
+      summary: List submitted orders (ASSUMED)
+      parameters: [{ name: journey, in: query, schema: { type: string, enum: [dv, bb] } }]
+      responses: { "200": { description: Orders } }
+  /orders/{id}:
+    get:
+      tags: [Orders]
+      summary: Get an order by order id or reference number (ASSUMED)
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses: { "200": { description: Order with full cart snapshot }, "404": { $ref: "#/components/responses/Error" } }
+components:
+  securitySchemes:
+    ApiKey: { type: apiKey, in: header, name: x-api-key, description: Only enforced when the server runs with API_KEY set }
+  parameters:
+    Journey: { name: journey, in: path, required: true, schema: { type: string, enum: [dv, bb] } }
+    Id: { name: id, in: path, required: true, schema: { type: string } }
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: object, properties: { code: { type: string }, message: { type: string }, details: {} } }
+  schemas:
+    Basket:
+      type: object
+      required: [companySize, packages, keepNumbers, areaCode, directory]
+      properties:
+        companySize: { type: string, enum: ["1-10", "11+"] }
+        packages: { type: object, additionalProperties: { type: integer }, example: { Essential: 1 } }
+        additionalNumbers: { type: integer, example: 0 }
+        internationalBundle: { type: string, nullable: true, example: null }
+        addOns: { type: object, additionalProperties: { type: integer }, example: {} }
+        devices: { type: object, additionalProperties: { type: integer }, example: { Yealink T34W: 1 } }
+        setupType: { type: string, example: self }
+        offerCode: { type: string, nullable: true, example: null }
+        keepNumbers: { type: string, enum: [yes, no] }
+        areaCode: { type: string, example: LLANDRINDOD WELLS (01597) }
+        additionalAreaCode: { type: string }
+        directory: { type: string, example: Add my number to all directory services }
+    Totals:
+      type: object
+      properties:
+        lines: { type: array, items: { type: object } }
+        oneOff: { type: number }
+        monthly: { type: number }
+        users: { type: integer }
+        devices: { type: integer }
+        contractTotal: { type: number }
+        priceRises: { type: array, items: { type: object, properties: { date: { type: string }, monthly: { type: number } } } }
+    Customer:
+      type: object
+      required: [email, businessType, tradingName, businessAddress, title, firstName, lastName, phone, emergencyName]
+      properties:
+        email: { type: string }
+        businessType: { type: string, example: Sole trader }
+        tradingName: { type: string }
+        businessAddress: { type: object, description: "An address from GET /addresses" }
+        title: { type: string, example: Mr. }
+        firstName: { type: string }
+        lastName: { type: string }
+        phone: { type: string, example: "07999999999" }
+        phone2: { type: string }
+        emergencyName: { type: string }
+        emergencyAddress: { type: object, nullable: true }
+        marketing: { type: array, items: { type: string, enum: [Email, Phone, Post, SMS] } }

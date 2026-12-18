@@ -1,0 +1,3156 @@
+​openapi: 3.0.2
+info:
+  title: customer-basket-orders-api-v1
+  description: >
+    Shopping cart used to shop order products, services, multi-add/multi-delete
+    root level & child item.
+  version: '0.2'
+servers:
+  - url: https://api-test1.home.bt.com/v1/customer-basket-orders
+    description: Production
+paths:
+  /carts:
+    post:
+      summary: Carts
+      operationId: postCarts
+      description: >-
+        <p>Creates an opportunity, order or quote based on the subaction
+        specified in the request body.</p>
+
+        <details> <summary><b>Sandbox responses</b></summary> <p>This API is not
+        deployed to sandbox.</p> </details>
+      x-codeSamples:
+        - lang: Shell
+          label: cURL
+          source: |
+            curl -XPOST
+            -H "APIGW-Tracking-Header: 4b8a7018-3d66-11e8-b497-0ed5f87f717b"
+            -H "Authorization: Bearer SZrYQsmi9tvGj1XwmKr5lXD4dpXshaY"
+            -H "Content-Type: application/json"
+            https://api-dev.home.bt.com/v1/customer-basket-orders/carts
+            {
+                "subaction": "createOrder",
+                "inputFields": [
+                    {
+                        "effectivedate": "2021-12-10"
+                    },
+                    {
+                        "status": "Draft"
+                    },
+                    {
+                        "Name": "New customer order"
+                    },
+                    {
+                        "AccountId": "0012500001W6zcDAAR"
+                    },
+                    {
+                        "pricebookName": "Standard Price Book"
+                    },
+                    {
+                        "pricelistName": "B2C Price List"
+                    },
+                    {
+                        "vlocity_cmt__OriginatingChannel__c": "Retail"
+                    }
+                ],
+                "fields": "Id,Name,EffectiveDate,AccountId,Account.Name,vlocity_cmt__EffectiveRecurringTotal__c,vlocity_cmt__EffectiveOneTimeTotal__c,vlocity_cmt__EffectiveOrderTotal__c,TotalAmount,vlocity_cmt__OriginatingChannel__c,OrderNumber,OrderReferenceNumber,Pricebook2Id,pricebookName,pricelistName"
+              }
+      security:
+        - OAuth2: []
+      parameters:
+        - $ref: '#/components/parameters/APIGWTrackingHeader'
+        - $ref: '#/components/parameters/BearerAuthorisation'
+        - $ref: '#/components/parameters/JSONContentType'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/postCartsRequest'
+      responses:
+        '200':
+          description: >
+            <p>OK</p></br><p>The payload is a passthrough of data from
+            Salesforce</p>
+          content:
+            application/json:
+              examples:
+                For success carts:
+                  value:
+                    totalSize: 1
+                    messages: []
+                    records:
+                      - messages: []
+                        displaySequence: -1
+                        Id: 80125000002Q28PAAS
+                        Name: New TEST CPQ API order
+                        EffectiveDate: '2021-12-10'
+                        AccountId: 0012500001ddK6mAAE
+                        Account.Name: RS Test
+                        vlocity_cmt__EffectiveRecurringTotal__c: 0
+                        vlocity_cmt__EffectiveOneTimeTotal__c: 0
+                        vlocity_cmt__EffectiveOrderTotal__c: 0
+                        TotalAmount: 0
+                        vlocity_cmt__OriginatingChannel__c: Call Center
+                        OrderNumber: '00009934'
+                        Pricebook2Id: 01s4K0000026sywQAA
+                For failure carts:
+                  value:
+                    totalSize: 0
+                    messages:
+                      - messageId: INVOKE-500
+                        code: INVOKE-500
+                        severity: ERROR
+                        message: 'Invalid id: 0012500001ddK6ms'
+        '400':
+          description: >
+            Bad Request
+
+
+            | Code | Message | Description |
+
+            | ---- | ------- | ----------- |
+
+            | 21 | Missing body | This resource requires a body to be provided
+            in the request. |
+
+            | 22 | Invalid body | The body of the request does not conform to a
+            standard and cannot be parsed. |
+
+            | 25 | Missing header: \<parameter\>  | The indicated parameter is
+            missing from the request header. |
+
+            | 26 | Invalid header value: \<parameter\> | The indicated parameter
+            in the request header is not recognised. |
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/failureResponse'
+              example:
+                code: '26'
+                message: Invalid header value:<parameter>
+          headers:
+            APIGW-Exception:
+              $ref: '#/components/headers/Exception'
+            APIGW-Exception-Code:
+              $ref: '#/components/headers/ExceptionCode'
+            APIGW-Exception-System:
+              $ref: '#/components/headers/ExceptionSystem'
+            Content-Type:
+              $ref: '#/components/headers/ContentType'
+        '401':
+          $ref: '#/components/responses/APIGWUnauthorized'
+        '403':
+          $ref: '#/components/responses/APIGWAccessDenied'
+        '405':
+          $ref: '#/components/responses/APIGWMethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/XEEInternalError'
+  /carts/{cartId}:
+    get:
+      summary: Cart summary
+      operationId: getCartSummary
+      description: >-
+        <p>Returns summary representation of the cart including pricing
+        information, such as total one-time charge and total recurring
+        charge.</p>
+
+        <details> <summary><b>Sandbox responses</b></summary> <p>This API is not
+        deployed to sandbox.</p> </details>
+      x-codeSamples:
+        - lang: Shell
+          label: cURL
+          source: |
+            curl -XGET
+            -H "APIGW-Tracking-Header: 5b8b7018-3d66-11e8-s497-0edsa87f917b"
+            -H "Authorization: Bearer SZrYQsmi9tvGj1SwmKr5lXD4dpXshaY"
+            https://api-dev.home.bt.com/v1/customer-basket-orders/carts/{cartId}
+      security:
+        - OAuth2: []
+      parameters:
+        - $ref: '#/components/parameters/APIGWTrackingHeader'
+        - $ref: '#/components/parameters/BearerAuthorisation'
+        - $ref: '#/components/parameters/validate'
+        - $ref: '#/components/parameters/price'
+        - $ref: '#/components/parameters/cartId'
+        - $ref: '#/components/parameters/headerFieldSet'
+        - $ref: '#/components/parameters/translation'
+      responses:
+        '200':
+          description: >
+            <p>OK</p><br><p>The payload is a passthrough of data from
+            Salesforce</p>
+          content:
+            application/json:
+              example:
+                totalSize: 1
+                records:
+                  - messages:
+                      - severity: string
+                        messageId: string
+                        code: 0
+                        message: Successfully completed
+                    displaySequence: -1
+                    details:
+                      totalSize: 1
+                      messages:
+                        - severity: string
+                          messageId: string
+                          code: 0
+                          message: Successfully completed
+                      records:
+                        - messages:
+                            - severity: string
+                              messageId: string
+                              code: 0
+                              message: Successfully completed
+                          displaySequence: -1
+                      actions:
+                        - {}
+                    Id: 8016A000000bwElQAI
+                    Name: New customer order
+                    EffectiveDate: '2017-12-25'
+                    AccountId: 0016A0000053kHN
+                    Account.Name: Acme Inc.
+                    EffectiveRecurringTotal__c: 0
+                    EffectiveOneTimeTotal__c: 0
+                    EffectiveOrderTotal__c: 0
+                    OrderNumber: '00000141'
+                    Status: Draft
+                    orderStatusValue: In Progress
+                    OrderStatus__c: In Progress
+                    IsChangesAllowed__c: true
+                    SupersededOrderId__c: ''
+                    ObjectType: Order
+                    discountsForSubmission: false
+                    cartAddedDiscounts: 0
+                    canCheckoutDiscounts: false
+                    isNotActiveContractDiscountPresent: false
+                    accountDiscountsCount: 0
+                    contractDiscountsCount: 0
+                    frameAgreementPresent: false
+                    isCartActivated: true
+        '400':
+          description: >
+            Bad Request
+
+
+            | Code | Message | Description |
+
+            | ---- | ------- | ----------- |
+
+            | 25 | Missing header: \<parameter\>  | The indicated parameter is
+            missing from the request header. |
+
+            | 26 | Invalid header value: \<parameter\> | The indicated parameter
+            in the request header is not recognised. |
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/failureResponse'
+              example:
+                code: '26'
+                message: Invalid header value:<parameter>
+          headers:
+            APIGW-Exception:
+              $ref: '#/components/headers/Exception'
+            APIGW-Exception-Code:
+              $ref: '#/components/headers/ExceptionCode'
+            APIGW-Exception-System:
+              $ref: '#/components/headers/ExceptionSystem'
+            Content-Type:
+              $ref: '#/components/headers/ContentType'
+        '401':
+          $ref: '#/components/responses/APIGWUnauthorized'
+        '403':
+          $ref: '#/components/responses/APIGWAccessDenied'
+        '405':
+          $ref: '#/components/responses/APIGWMethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/XEEInternalError'
+  /carts/{cartId}/items:
+    post:
+      summary: Items to a cart
+      operationId: postCartsItems
+      description: >-
+        <p>Add one or more items to a specified cart.</p>
+
+        <details> <summary><b>Sandbox responses</b></summary> <p>This API is not
+        deployed to sandbox.</p> </details>
+      x-codeSamples:
+        - lang: Shell
+          label: cURL
+          source: >
+            curl -XPOST
+
+            -H "APIGW-Tracking-Header: 4b8a7018-3d66-11e8-b497-0edsa87f717b"
+
+            -H "Authorization: Bearer SZrYQsmi9tvGj1XwmKr5lXD4dpXshaY"
+
+            -H "Content-Type: application/json"
+
+            https://api-dev.home.bt.com/v1/customer-basket-orders/carts/{cartId}/items
+
+            {
+              "itemss": [
+                  {
+                      "itemId": "01s4K0000026sywQ"
+                  }
+              ]
+            }
+      security:
+        - OAuth2: []
+      parameters:
+        - $ref: '#/components/parameters/APIGWTrackingHeader'
+        - $ref: '#/components/parameters/BearerAuthorisation'
+        - $ref: '#/components/parameters/JSONContentType'
+        - $ref: '#/components/parameters/cartId'
+        - $ref: '#/components/parameters/price'
+        - $ref: '#/components/parameters/validate'
+        - $ref: '#/components/parameters/hierarchy'
+        - $ref: '#/components/parameters/pagesize'
+        - $ref: '#/components/parameters/includeAttachment'
+        - $ref: '#/components/parameters/expandAll'
+        - $ref: '#/components/parameters/fields'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/postCartsItemRequest'
+            examples:
+              Items to a cart request:
+                value:
+                  items:
+                    - itemId: 01uf4000000gmRTAAY
+                      parentId: 802f4000000PZ1VAAW
+                      parentRecord:
+                        records:
+                          - messages: []
+                            displaySequence: -1
+                            Id:
+                              messages: []
+                              label: Order Product ID
+                              hidden: false
+                              fieldName: Id
+                              editable: false
+                              dataType: ID
+                              value: 802f4000000PZ1VAAW
+                            UnitPrice:
+                              messages: []
+                              label: Unit Price
+                              hidden: true
+                              fieldName: UnitPrice
+                              editable: false
+                              dataType: CURRENCY
+                              value: 358.95
+                            productId: 01tf4000000Kd0uAAC
+                            defaultQuantity: 1
+                            minQuantity: 0
+                            maxQuantity: 99999
+                            groupMinQuantity: 0
+                            groupMaxQuantity: 99999
+                            sequenceNumber: 1
+                            productHierarchyPath: 01tf4000000Kd0uAAC
+                            itemType: lineItem
+                            childProducts:
+                              records:
+                                - Name:
+                                    label: Product Name
+                                    value: PRODUCT-77151
+                                  UnitPrice:
+                                    label: List Price
+                                    value: 0
+                                  vlocity_cmt__RecurringPrice__c:
+                                    label: Recurring Price
+                                    value: 0
+                                  Product2Id:
+                                    label: Product ID
+                                    value: 01tf4000000Kd0zAAC
+                                  Pricebook2Id:
+                                    label: Price Book ID
+                                    value: 01sf4000003LYn3AAG
+                                  Id:
+                                    label: Price Book Entry ID
+                                    value: 01uf4000000gmRTAAY
+                                  defaultQuantity: 0
+                                  productId: 01tf4000000Kd0zAAC
+                                  Product2:
+                                    Name: PRODUCT-77151
+                                    RecordTypeId: 012f40000004zEOAAY
+                                    vlocity_cmt__IsConfigurable__c: false
+                                    vlocity_cmt__SubType__c: None
+                                    vlocity_cmt__Type__c: None
+                                  messages: []
+                                  actions:
+                                    addtocart:
+                                      rest:
+                                        params:
+                                          price: true
+                                          validate: true
+                                          includeAttachment: false
+                                          pagesize: 20
+                                          hierarchy: -1
+                                          items:
+                                            - parentId: 802f4000000PZ1VAAW
+                                              quantity: 0
+                                              itemId: 01uf4000000gmRTAAY
+                                          cartId: 801f4000000ChZjAAK
+                                        method: POST
+                                        link: >-
+                                          /services/apexrest/vlocity_cmt/v2/cpq/carts/801f4000000ChZjAAK/items
+                                      remote:
+                                        params:
+                                          price: true
+                                          validate: true
+                                          includeAttachment: false
+                                          pagesize: 20
+                                          hierarchy: -1
+                                          items:
+                                            - parentId: 802f4000000PZ1VAAW
+                                              quantity: 0
+                                              itemId: 01uf4000000gmRTAAY
+                                          cartId: 801f4000000ChZjAAK
+                                          methodName: postCartsItems
+                                      client:
+                                        params:
+                                          pagesize: 0
+                                          hierarchy: 0
+                            vlocity_cmt__RecurringPrice__c: 527.96
+                            name: PRODUCT-39982
+                            provisioningStatus: New
+                            Product2Id: 01tf4000000Kd0uAAC
+                            PricebookEntryId:
+                              messages: []
+                              label: Price Book Entry ID
+                              hidden: false
+                              fieldName: PricebookEntryId
+                              editable: false
+                              dataType: REFERENCE
+                              value: 01uf4000000gmRJAAY
+                            Quantity:
+                              messages: []
+                              label: Quantity
+                              hidden: false
+                              fieldName: Quantity
+                              editable: true
+                              dataType: DOUBLE
+                              value: 1
+                            vlocity_cmt__OneTimeTotal__c:
+                              messages: []
+                              label: One Time Total
+                              hidden: false
+                              fieldName: vlocity_cmt__OneTimeTotal__c
+                              editable: false
+                              dataType: CURRENCY
+                              value: 358.95
+                            vlocity_cmt__RecurringTotal__c:
+                              messages: []
+                              label: Recurring Total
+                              hidden: false
+                              fieldName: vlocity_cmt__RecurringTotal__c
+                              editable: false
+                              dataType: CURRENCY
+                              value: 527.96
+                            vlocity_cmt__OneTimeCharge__c:
+                              messages: []
+                              label: One Time Charge
+                              hidden: true
+                              fieldName: vlocity_cmt__OneTimeCharge__c
+                              editable: false
+                              dataType: CURRENCY
+                              value: 358.95
+                            vlocity_cmt__RecurringCharge__c:
+                              messages: []
+                              label: Recurring Charge
+                              hidden: true
+                              fieldName: vlocity_cmt__RecurringCharge__c
+                              editable: false
+                              dataType: CURRENCY
+                              value: 527.96
+                            vlocity_cmt__RecurringManualDiscount__c:
+                              messages: []
+                              label: Recurring Manual Discount
+                              hidden: false
+                              fieldName: vlocity_cmt__RecurringManualDiscount__c
+                              editable: true
+                              dataType: PERCENT
+                              value: 0
+                            vlocity_cmt__OneTimeManualDiscount__c:
+                              messages: []
+                              label: One Time Manual Discount
+                              hidden: false
+                              fieldName: vlocity_cmt__OneTimeManualDiscount__c
+                              editable: true
+                              dataType: PERCENT
+                              value: 0
+                            PricebookEntry:
+                              Product2Id: 01tf4000000Kd0uAAC
+                              Pricebook2Id: 01sf4000003LYn3AAG
+                              Id: 01uf4000000gmRJAAY
+                              Product2:
+                                Name: PRODUCT-39982
+                                Id: 01tf4000000Kd0uAAC
+                                vlocity_cmt__Type__c: None
+                                vlocity_cmt__IsConfigurable__c: 'false'
+                            Product2:
+                              Name: PRODUCT-39982
+                              RecordTypeId: 012f40000004zEOAAY
+                              vlocity_cmt__IsConfigurable__c: false
+                              vlocity_cmt__SubType__c: None
+                              vlocity_cmt__Type__c: None
+                            vlocity_cmt__ItemName__c:
+                              messages: []
+                              label: Item Name
+                              hidden: false
+                              fieldName: vlocity_cmt__ItemName__c
+                              editable: true
+                              dataType: string
+                            actions:
+                              addtocart:
+                                rest:
+                                  params:
+                                    price: true
+                                    validate: true
+                                    includeAttachment: false
+                                    pagesize: 20
+                                    hierarchy: -1
+                                    items:
+                                      - parentId: 802f4000000PZ1VAAW
+                                        quantity: 1
+                                        itemId: 01uf4000000gmRJAAY
+                                    cartId: 801f4000000ChZjAAK
+                                  method: POST
+                                  link: >-
+                                    /services/apexrest/vlocity_cmt/v2/cpq/carts/801f4000000ChZjAAK/items
+                                remote:
+                                  params:
+                                    price: true
+                                    validate: true
+                                    includeAttachment: false
+                                    pagesize: 20
+                                    hierarchy: -1
+                                    items:
+                                      - parentId: 802f4000000PZ1VAAW
+                                        quantity: 1
+                                        itemId: 01uf4000000gmRJAAY
+                                    cartId: 801f4000000ChZjAAK
+                                    methodName: postCartsItems
+                                client:
+                                  params:
+                                    pagesize: 0
+                                    hierarchy: 0
+                  hierarchy: 0
+                  pagesize: 0
+                  levelBasedApproach: false
+              Multi root item add | comma separated string should be passed as itemId to support multi add enhancement:
+                value:
+                  items:
+                    - itemId: 01uf400000HY8YuAAL,01uf400000HY8YkAAL
+              Multi root item add | comma separated string should be passed as itemId to support multi add enhancement with no response parameter | no response needed set to true:
+                value:
+                  noResponseNeeded: true
+                  items:
+                    - itemId: 01uf400000HY8YuAAL,01uf400000HY8YkAAL
+              Multi child item add | comma separated string should be passed as itemId to support multi add enhancement:
+                value:
+                  items:
+                    - parentId: 802f400000YzH8WAAV
+                      parentHierarchyPath: >-
+                        01tf4000004ULpJAAW<01tf4000004ULpOAAW<01tf4000004ULpYAAW<01tf4000004ULpiAAG
+                      itemId: 01uf400000HY8YGAA1,01uf400000HY8YuAAL,01uf400000HY8YkAAL
+                      parentRecord:
+                        records:
+                          - Id: 01tf4000004ULpiAAG
+                            productId: 01tf4000004ULpiAAG
+                            productHierarchyPath: >-
+                              01tf4000004ULpJAAW<01tf4000004ULpOAAW<01tf4000004ULpYAAW<01tf4000004ULpiAAG
+                            itemType: productGroup
+                            parentLineItemId: 802f400000YzH8WAAV
+              Multi child item add with no response parameter | no response needed set to true:
+                value:
+                  noResponseNeeded: true
+                  items:
+                    - parentId: 802f400000YzH8WAAV
+                      parentHierarchyPath: >-
+                        01tf4000004ULpJAAW<01tf4000004ULpOAAW<01tf4000004ULpYAAW<01tf4000004ULpiAAG
+                      itemId: 01uf400000HY8YGAA1,01uf400000HY8YuAAL,01uf400000HY8YkAAL
+                      parentRecord:
+                        records:
+                          - Id: 01tf4000004ULpiAAG
+                            productId: 01tf4000004ULpiAAG
+                            productHierarchyPath: >-
+                              01tf4000004ULpJAAW<01tf4000004ULpOAAW<01tf4000004ULpYAAW<01tf4000004ULpiAAG
+                            itemType: productGroup
+                            parentLineItemId: 802f400000YzH8WAAV
+      responses:
+        '200':
+          description: >
+            <p>OK</p><br><p>The payload is a passthrough of data from
+            Salesforce</p>
+          content:
+            application/json:
+              examples:
+                With no response needed parameter:
+                  value:
+                    totalSize: 0
+                    messages:
+                      - code: '150'
+                        severity: INFO
+                        message: Successfully added.
+                    actions:
+                      itempricesupdated:
+                        rest:
+                          params: {}
+                          method: GET
+                          link: >-
+                            /services/apexrest/h_cpq_daily/v2/cpq/carts/801f4000006lI3pAAE/price?price=false
+                        remote:
+                          params:
+                            price: false
+                            cartId: 801f4000006lI3pAAE
+                            methodName: getCartLineItemPrices
+                        client:
+                          params: {}
+                For failure carts:
+                  value:
+                    messages:
+                      - severity: string
+                        messageId: string
+                        code: 0
+                        message: Successfully completed
+                    records:
+                      - messages:
+                          - severity: string
+                            messageId: string
+                            code: 0
+                            message: Successfully completed
+                        displaySequence: -1
+                        Id: 8016A000000bwElQAI
+                        Name: New customer order
+                        EffectiveDate: '2017-12-25'
+                        AccountId: 0016A0000053kHN
+                        Account.Name: Acme Inc.
+                        EffectiveRecurringTotal__c: 0
+                        EffectiveOneTimeTotal__c: 0
+                        EffectiveOrderTotal__c: 0
+                        OrderNumber: '00000141'
+                        Status: Draft
+        '400':
+          description: >
+            Bad Request
+
+
+            | Code | Message | Description |
+
+            | ---- | ------- | ----------- |
+
+            | 21 | Missing body | This resource requires a body to be provided
+            in the request. |
+
+            | 22 | Invalid body | The body of the request does not conform to a
+            standard and cannot be parsed. |
+
+            | 25 | Missing header: \<parameter\> | The indicated parameter is
+            missing from the request header. |
+
+            | 26 | Invalid header value: \<parameter\> | The indicated parameter
+            in the request header is not recognised. |
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/failureResponse'
+              example:
+                code: '26'
+                message: Invalid header value:<parameter>
+          headers:
+            APIGW-Exception:
+              $ref: '#/components/headers/Exception'
+            APIGW-Exception-Code:
+              $ref: '#/components/headers/ExceptionCode'
+            APIGW-Exception-System:
+              $ref: '#/components/headers/ExceptionSystem'
+            Content-Type:
+              $ref: '#/components/headers/ContentType'
+        '401':
+          $ref: '#/components/responses/APIGWUnauthorized'
+        '403':
+          $ref: '#/components/responses/APIGWAccessDenied'
+        '405':
+          $ref: '#/components/responses/APIGWMethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/XEEInternalError'
+    get:
+      summary: Cart items
+      operationId: getCartsItems
+      description: >-
+        <p>Get a representation of the items in a specified cart.</p>
+
+        <details> <summary><b>Sandbox responses</b></summary> <p>This API is not
+        deployed to sandbox.</p> </details>
+      x-codeSamples:
+        - lang: Shell
+          label: cURL
+          source: >
+            curl -XGET
+
+            -H "APIGW-Tracking-Header: 4b8a7018-3d66-11e8-b497-0edsa87f717b"
+
+            -H "Authorization: Bearer SZrYQsmi9tvGj1XwmKr5lXD4dpXshaY"
+
+            https://api-dev.home.bt.com/v1/customer-basket-orders/carts/{cartId}/items
+      security:
+        - OAuth2: []
+      parameters:
+        - $ref: '#/components/parameters/APIGWTrackingHeader'
+        - $ref: '#/components/parameters/BearerAuthorisation'
+        - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/cartId'
+        - $ref: '#/components/parameters/price'
+        - $ref: '#/components/parameters/validate'
+        - $ref: '#/components/parameters/hierarchy'
+        - $ref: '#/components/parameters/pagesize'
+        - $ref: '#/components/parameters/includeAttachment'
+        - $ref: '#/components/parameters/lastRecordId'
+        - $ref: '#/components/parameters/fields'
+        - $ref: '#/components/parameters/filter'
+        - $ref: '#/components/parameters/query'
+      responses:
+        '200':
+          description: >
+            <p>OK</p><br><p>The payload is a passthrough of data from
+            Salesforce</p>
+          content:
+            application/json:
+              example:
+                totalSize: 1
+                messages: []
+                records:
+                  - messages: []
+                    actions:
+                      addtocart:
+                        rest:
+                          params:
+                            includeAttachment: false
+                            pagesize: 5
+                            lastRecordId: null
+                            hierarchy: 0
+                            query: null
+                            itemId: 01u41000001QPtsAAG
+                        method: POST
+                        link: >-
+                          /services/apexrest/vlocity_cmt__/v2/cpq/carts/80141000000Cg8HAAS/items
+                      remote:
+                        params:
+                          price: true
+                          validate: true
+                          includeAttachment: false
+                          pagesize: 10
+                          lastRecordId: null
+                          hierarchy: 0
+                          query: null
+                          items:
+                            - parentId: 80241000000HalcAAC
+                              quantity: 1
+                              itemId: 01u41000001QPtsAAG
+                          cartId: 80141000000Cg8HAAS
+                          methodName: postCartsItems
+                      client:
+                        params: {}
+                    updateitems:
+                      rest:
+                        params:
+                          fields: null
+                          price: true
+                          validate: true
+                          filters: null
+                          hierarchy: 0
+                          includeAttachment: false
+                          pagesize: 5
+                          lastRecordId: null
+                          query: null
+                          items:
+                            - itemId: 80241000000HalcAAC
+                        method: PUT
+                        link: >-
+                          /services/apexrest/vlocity_cmt__/v2/cpq/carts/80141000000Cg8HAAS/items
+                      remote:
+                        params:
+                          fields: null
+                          price: true
+                          validate: true
+                          filters: null
+                          hierarchy: 0
+                          includeAttachment: false
+                          pagesize: 5
+                          lastRecordId: null
+                          query: null
+                          items:
+                            - itemId: 80241000000HalcAAC
+                          cartId: 80141000000Cg8HAAS
+                          methodName: putCartsItems
+                      client:
+                        params: {}
+                    displaySequence: -1
+                    Id:
+                      value: 80241000000HalcAAC
+                      messages: []
+                      label: Order Product ID
+                      hidden: false
+                      fieldName: Id
+                      editable: false
+                      dataType: ID
+                      actions: {}
+                    Pricebook2Id: 01s41000005dPYQAA2
+                    Product2Id: 01t41000000sYaSAAU
+                    UnitPrice:
+                      value: 1
+                      messages: []
+                      label: Unit Price
+                      hidden: false
+                      fieldName: UnitPrice
+                      editable: true
+                      dataType: CURRENCY
+                      actions: {}
+                    Name: GC 2
+                    IsActive: true
+                    Product2:
+                      attributes:
+                        type: Product2
+                        url: >-
+                          /services/data/v38.0/sobjects/Product2/01t41000000sYaSAAU
+                      Id: 01t41000000sYaSAAU
+                      Name: GC 2
+                      vlocity_cmt__IsConfigurable__c: false
+                      vlocity_cmt__Type__c: None
+                      vlocity_cmt__SubType__c: None
+                      RecordTypeId: 012410000006OWUAA2
+                      vlocity_cmt__JSONAttribute__c: null
+                    productId: 01t41000000sYaSAAU
+                    defaultQuantity: 1
+                    minQuantity: 0
+                    maxQuantity: 99999
+                    groupMinQuantity: 0
+                    groupMaxQuantity: 99999
+                    sequenceNumber: 1
+                    productChildItemDefinition:
+                      attributes:
+                        type: vlocity_cmt__ProductChildItem__c
+                        url: >-
+                          /services/data/v38.0/sobjects/vlocity_cmt__ProductChildItem__c/a2541000000G0AGAA0
+                      Id: a2541000000G0AGAA0
+                      Name: Root PCI
+                      vlocity_cmt__IsVirtualItem__c: false
+                      vlocity_cmt__Quantity__c: 1
+                      vlocity_cmt__MaxQuantity__c: 99999
+                      vlocity_cmt__MinQuantity__c: 0
+                      vlocity_cmt__MaximumChildItemQuantity__c: 99999
+                      vlocity_cmt__MinimumChildItemQuantity__c: 0
+                      vlocity_cmt__IsOverride__c: false
+                      vlocity_cmt__ParentProductId__c: 01t41000000sYaSAAU
+                      vlocity_cmt__ChildLineNumber__c: '1'
+                      vlocity_cmt__SeqNumber__c: 1
+                      vlocity_cmt__CollapseHierarchy__c: false
+                      vlocity_cmt__IsRootProductChildItem__c: true
+                      vlocity_cmt__ParentProductId__r:
+                        attributes:
+                          type: Product2
+                          url: >-
+                            /services/data/v38.0/sobjects/Product2/01t41000000sYaSAAU
+                        Id: 01t41000000sYaSAAU
+                        Name: GC 2
+                    productHierarchyPath: 01t41000000sYaSAAU
+                    name: GC 2
+                    isVirtualItem: false
+                    itemType: lineItem
+                    PricebookEntryId:
+                      value: 01u41000001QPtsAAG
+                      messages: []
+                      label: Price Book Entry ID
+                      hidden: false
+                      fieldName: PricebookEntryId
+                      editable: false
+                      dataType: REFERENCE
+                      actions: {}
+                    Quantity:
+                      value: 1
+                      messages: []
+                      label: Quantity
+                      hidden: false
+                      fieldName: Quantity
+                      editable: true
+                      dataType: DOUBLE
+                      actions: {}
+                    vlocity_cmt__OneTimeTotal__c:
+                      value: 1
+                      messages: []
+                      label: One Time Total
+                      hidden: false
+                      fieldName: vlocity_cmt__OneTimeTotal__c
+                      editable: false
+                      dataType: CURRENCY
+                      actions: {}
+                    vlocity_cmt__SupplementalAction__c:
+                      value: Amend
+                      messages: []
+                      label: Supplemental Action
+                      hidden: false
+                      fieldName: vlocity_cmt__SupplementalAction__c
+                      editable: true
+                      dataType: REFERENCE
+                      actions: {}
+                    vlocity_cmt__RecurringTotal__c:
+                      value: 0
+                      messages: []
+                      label: Recurring Total
+                      hidden: false
+                      fieldName: vlocity_cmt__RecurringTotal__c
+                      editable: false
+                      dataType: CURRENCY
+                      actions: {}
+                    vlocity_cmt__OneTimeCharge__c:
+                      value: 1
+                      messages: []
+                      label: One Time Charge
+                      hidden: false
+                      fieldName: vlocity_cmt__OneTimeCharge__c
+                      editable: false
+                      dataType: CURRENCY
+                      actions: {}
+                    vlocity_cmt__OneTimeCalculatedPrice__c:
+                      value: 1
+                      messages: []
+                      label: One Time Calculated Price
+                      hidden: false
+                      fieldName: vlocity_cmt__OneTimeCalculatedPrice__c
+                      editable: true
+                      dataType: CURRENCY
+                      actions: {}
+                    vlocity_cmt__OneTimeManualDiscount__c:
+                      value: 0
+                      messages: []
+                      label: One Time Manual Discount
+                      hidden: false
+                      fieldName: vlocity_cmt__OneTimeManualDiscount__c
+                      editable: true
+                      dataType: PERCENT
+                      actions: {}
+                    vlocity_cmt__RecurringCharge__c:
+                      value: 0
+                      messages: []
+                      label: Recurring Charge
+                      hidden: false
+                      fieldName: vlocity_cmt__RecurringCharge__c
+                      editable: false
+                      dataType: CURRENCY
+                      actions: {}
+                    vlocity_cmt__RecurringCalculatedPrice__c:
+                      value: 0
+                      messages: []
+                      label: Recurring Calculated Price
+                      hidden: false
+                      fieldName: vlocity_cmt__RecurringCalculatedPrice__c
+                      editable: true
+                      dataType: CURRENCY
+                      actions: {}
+                    vlocity_cmt__RecurringManualDiscount__c:
+                      value: 0
+                      messages: []
+                      label: Recurring Manual Discount
+                      hidden: false
+                      fieldName: vlocity_cmt__RecurringManualDiscount__c
+                      editable: true
+                      dataType: PERCENT
+                      actions: {}
+                    PricebookEntry:
+                      attributes:
+                        type: PricebookEntry
+                        url: >-
+                          /services/data/v38.0/sobjects/PricebookEntry/01u41000001QPtsAAG
+                      Id: 01u41000001QPtsAAG
+                      Product2Id: 01t41000000sYaSAAU
+                      Pricebook2Id: 01s41000005dPYQAA2
+                      Product2:
+                        attributes:
+                          type: Product2
+                          url: >-
+                            /services/data/v38.0/sobjects/Product2/01t41000000sYaSAAU
+                        Id: 01t41000000sYaSAAU
+                        Name: GC 2
+                        vlocity_cmt__Type__c: None
+                        vlocity_cmt__IsConfigurable__c: false
+                    vlocity_cmt__ServiceAccountId__r:
+                      attributes:
+                        type: Account
+                        url: >-
+                          /services/data/v38.0/sobjects/Account/00141000007uyWYAAY
+                      Id: 00141000007uyWYAAY
+                      Name: telus test
+                    vlocity_cmt__BillingAccountId__r:
+                      attributes:
+                        type: Account
+                        url: >-
+                          /services/data/v38.0/sobjects/Account/00141000007uyWYAAY
+                      Id: 00141000007uyWYAAY
+                      Name: telus test
+                    vlocity_cmt__InCartQuantityMap__c:
+                      value: null
+                      messages: []
+                      label: InCartQuantityMap
+                      hidden: false
+                      fieldName: vlocity_cmt__InCartQuantityMap__c
+                      editable: true
+                      dataType: TEXTAREA
+                      actions: {}
+                    vlocity_cmt__JSONAttribute__c:
+                      value: null
+                      messages: []
+                      label: JSONAttribute
+                      hidden: false
+                      fieldName: vlocity_cmt__JSONAttribute__c
+                      editable: true
+                      dataType: TEXTAREA
+                      actions: {}
+        '400':
+          description: >
+            Bad Request
+
+
+            | Code | Message | Description |
+
+            | ---- | ------- | ----------- |
+
+            | 25 | Missing header: \<parameter\> | The indicated parameter is
+            missing from the request header. |
+
+            | 26 | Invalid header value: \<parameter\> | The indicated parameter
+            in the request header is not recognised. |
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/failureResponse'
+              example:
+                code: '26'
+                message: Invalid header value:<parameter>
+          headers:
+            APIGW-Exception:
+              $ref: '#/components/headers/Exception'
+            APIGW-Exception-Code:
+              $ref: '#/components/headers/ExceptionCode'
+            APIGW-Exception-System:
+              $ref: '#/components/headers/ExceptionSystem'
+            Content-Type:
+              $ref: '#/components/headers/ContentType'
+        '401':
+          $ref: '#/components/responses/APIGWUnauthorized'
+        '403':
+          $ref: '#/components/responses/APIGWAccessDenied'
+        '405':
+          $ref: '#/components/responses/APIGWMethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/XEEInternalError'
+    put:
+      summary: Specified cart item in a cart
+      operationId: putCartsItems
+      description: >-
+        <p>Update one or more items in a specified cart.</p>
+
+        <details> <summary><b>Sandbox responses</b></summary> <p>This API is not
+        deployed to sandbox.</p> </details>
+      x-codeSamples:
+        - lang: Shell
+          label: cURL
+          source: >
+            curl -XPUT
+
+            -H "APIGW-Tracking-Header: 4b8a7018-3d66-11e8-b497-0edsa87f717b"
+
+            -H "Authorization: Bearer SZrYQsmi9tvGj1XwmKr5lXD4dpXshaY"
+
+            -H "Content-Type: application/json"
+
+            https://api-dev.home.bt.com/v1/customer-basket-orders/carts/{cartId}/items
+
+            {
+              "items": {
+                "records": [
+                  {
+                    "attributeCategories": {
+                      "totalSize": 0,
+                      "records": [
+                        {
+                          "displaySequence": 7879,
+                          "Code__c": "CATEGORY_CODE-78231",
+                          "id": "a0K1I000002VwDEUA0",
+                          "productAttributes": {
+                            "totalSize": 0,
+                            "records": [
+                              {
+                                "code": "CODE-70207",
+                                "dataType": "number",
+                                "inputType": "number",
+                                "required": false,
+                                "readonly": false,
+                                "disabled": false,
+                                "filterable": true,
+                                "attributeId": "a0L1I00000107vJUAQ",
+                                "label": "ATTRIBUTE-54063",
+                                "displaySequence": -1,
+                                "userValues": "9",
+                                "min": 0,
+                                "max": 0,
+                                "values": [
+                                  {
+                                    "readonly": false,
+                                    "disabled": false
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          "Name": "ATTRIBUTE_CATEGORY-41131"
+                        }
+                      ]
+                    },
+                    "PricebookEntry": {
+                      "Product2Id": "01t1I000001Q9PIQA0",
+                      "Pricebook2Id": "01s1I000006oNmAQAU",
+                      "Id": "01u1I000001sNdiQAE",
+                      "Product2": {
+                        "Name": "PRODUCT-68097",
+                        "Id": "01t1I000001Q9PIQA0",
+                        "vlocity_cmt__Type__c": "None",
+                        "vlocity_cmt__IsConfigurable__c": "false"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+      security:
+        - OAuth2: []
+      parameters:
+        - $ref: '#/components/parameters/APIGWTrackingHeader'
+        - $ref: '#/components/parameters/BearerAuthorisation'
+        - $ref: '#/components/parameters/JSONContentType'
+        - $ref: '#/components/parameters/cartId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/putCartsRequest'
+      responses:
+        '200':
+          description: >
+            <p>OK</p><br><p>The payload is a passthrough of data from
+            Salesforce</p>
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/postCartsItemsResponse'
+              example:
+                totalSize: 1
+                messages:
+                  - code: '161'
+                    severity: INFO
+                    message: Attributes modified successfully.
+                records:
+                  - messages: []
+                    displaySequence: -1
+                    PricebookEntry:
+                      Product2Id: 01t1I000001Q9PIQA0
+                      Pricebook2Id: 01s1I000006oNmAQAU
+                      Id: 01u1I000001sNdiQAE
+                      Product2:
+                        vlocity_cmt__IsConfigurable__c: 'false'
+                        vlocity_cmt__Type__c: None
+                        Id: 01t1I000001Q9PIQA0
+                        Name: PRODUCT-68097
+                    attributeCategories:
+                      totalSize: 1
+                      messages: []
+                      records:
+                        - messages: []
+                          displaySequence: 7879
+                          Code__c: CATEGORY_CODE-78231
+                          Name: ATTRIBUTE_CATEGORY-41131
+                          id: a0K1I000002VwDEUA0
+                          productAttributes:
+                            totalSize: 3
+                            messages: []
+                            records:
+                              - messages: []
+                                code: CODE-77007
+                                dataType: number
+                                inputType: number
+                                required: true
+                                readonly: false
+                                disabled: false
+                                filterable: true
+                                attributeId: a0L1I00000107vOUAQ
+                                label: ATTRIBUTE-29707
+                                displaySequence: -1
+                                hasRules: true
+                                hidden: false
+                                values:
+                                  - readonly: false
+                                    disabled: false
+                                userValues: null
+                              - messages: []
+                                code: CODE-70207
+                                dataType: number
+                                inputType: number
+                                required: false
+                                readonly: false
+                                disabled: false
+                                filterable: true
+                                attributeId: a0L1I00000107vJUAQ
+                                label: ATTRIBUTE-54063
+                                displaySequence: -1
+                                hasRules: true
+                                hidden: false
+                                values:
+                                  - readonly: false
+                                    disabled: false
+                                    value: 9
+                                userValues: 9
+                              - messages: []
+                                code: CODE-40063
+                                dataType: number
+                                inputType: number
+                                required: false
+                                readonly: false
+                                disabled: false
+                                filterable: true
+                                attributeId: a0L1I00000107vTUAQ
+                                label: ATTRIBUTE-77042
+                                displaySequence: -1
+                                hasRules: true
+                                hidden: false
+                                values:
+                                  - readonly: false
+                                    disabled: false
+                                userValues: null
+        '400':
+          description: >
+            Bad Request
+
+
+            | Code | Message | Description |
+
+            | ---- | ------- | ----------- |
+
+            | 21 | Missing body | This resource requires a body to be provided
+            in the request. |
+
+            | 22 | Invalid body | The body of the request does not conform to a
+            standard and cannot be parsed. |
+
+            | 25 | Missing header: \<parameter\> | The indicated parameter is
+            missing from the request header. |
+
+            | 26 | Invalid header value: \<parameter\> | The indicated parameter
+            in the request header is not recognised. |
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/failureResponse'
+              example:
+                code: '26'
+                message: Invalid header value:<parameter>
+          headers:
+            APIGW-Exception:
+              $ref: '#/components/headers/Exception'
+            APIGW-Exception-Code:
+              $ref: '#/components/headers/ExceptionCode'
+            APIGW-Exception-System:
+              $ref: '#/components/headers/ExceptionSystem'
+            Content-Type:
+              $ref: '#/components/headers/ContentType'
+        '401':
+          $ref: '#/components/responses/APIGWUnauthorized'
+        '403':
+          $ref: '#/components/responses/APIGWAccessDenied'
+        '405':
+          $ref: '#/components/responses/APIGWMethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/XEEInternalError'
+  /carts/{cartId}/offermigration/replacement:
+    post:
+      summary: Offers
+      operationId: postReplaceOffers
+      description: >-
+        <p>Replace source item strucuture with target item structure.</p>
+
+        <details> <summary><b>Sandbox responses</b></summary> <p>This API is not
+        deployed to sandbox.</p> </details>
+      x-codeSamples:
+        - lang: Shell
+          label: cURL
+          source: >
+            curl -XPOST
+
+            -H "APIGW-Tracking-Header: 4b8a7018-3d66-11e8-b497-0ed5f87f717b"
+
+            -H "Authorization: Bearer SZrYQsmi9tvGj1XwmKr5lXD4dpXshaY"
+
+            -H "Content-Type: application/json"
+
+            https://api-dev.home.bt.com/v1/customer-basket-orders/carts/{cartId}/offermigration/replacement
+
+            {
+              "price": true,
+              "targetOfferIdToItemIds": "01u4K000002wUBkQAM:8023G000000FKogQAG"
+            }
+      security:
+        - OAuth2: []
+      parameters:
+        - $ref: '#/components/parameters/APIGWTrackingHeader'
+        - $ref: '#/components/parameters/BearerAuthorisation'
+        - $ref: '#/components/parameters/JSONContentType'
+        - $ref: '#/components/parameters/cartId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/postReplaceOffersRequest'
+      responses:
+        '200':
+          description: >
+            <p>OK</p></br><p>The payload is a passthrough of data from
+            Salesforce</p>
+          content:
+            application/json:
+              examples:
+                For success offers:
+                  value:
+                    totalSize: 0
+                    messages:
+                      - code: '830'
+                        severity: INFO
+                        message: Replacement applied successfully
+                    actions:
+                      itempricesupdated:
+                        rest:
+                          params: {}
+                          method: GET
+                          link: >-
+                            /services/apexrest/whakimTelco/v2/cpq/carts/0Q01N000001KlmVSAS/price?price=false
+                        remote:
+                          params:
+                            price: false
+                            cartId: 0Q01N000001KlmVSAS
+                            methodName: getCartLineItemPrices
+                        client:
+                          params: {}
+                For failure carts:
+                  value:
+                    totalSize: 0
+                    messages:
+                      - code: '122'
+                        severity: ERROR
+                        message: >-
+                          targetOfferId : 8013G000000AnnkQAC must be a valid
+                          PriceBookEntryId.
+        '400':
+          description: >
+            Bad Request
+
+
+            | Code | Message | Description |
+
+            | ---- | ------- | ----------- |
+
+            | 21 | Missing body | This resource requires a body to be provided
+            in the request. |
+
+            | 22 | Invalid body | The body of the request does not conform to a
+            standard and cannot be parsed. |
+
+            | 25 | Missing header: \<parameter\>  | The indicated parameter is
+            missing from the request header. |
+
+            | 26 | Invalid header value: \<parameter\> | The indicated parameter
+            in the request header is not recognised. |
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/failureResponse'
+              example:
+                code: '26'
+                message: Invalid header value:<parameter>
+          headers:
+            APIGW-Exception:
+              $ref: '#/components/headers/Exception'
+            APIGW-Exception-Code:
+              $ref: '#/components/headers/ExceptionCode'
+            APIGW-Exception-System:
+              $ref: '#/components/headers/ExceptionSystem'
+            Content-Type:
+              $ref: '#/components/headers/ContentType'
+        '401':
+          $ref: '#/components/responses/APIGWUnauthorized'
+        '403':
+          $ref: '#/components/responses/APIGWAccessDenied'
+        '405':
+          $ref: '#/components/responses/APIGWMethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/XEEInternalError'
+  /carts/{cartId}/items/{itemId}:
+    delete:
+      summary: Items from the cart
+      operationId: deleteCartsItems
+      description: >-
+        <p>Remove one or more items from the specified cart.</p>
+
+        <details> <summary><b>Sandbox responses</b></summary> <p>This API is not
+        deployed to sandbox.</p> </details>
+      x-codeSamples:
+        - lang: Shell
+          label: cURL
+          source: >
+            curl -XDELETE
+
+            -H "APIGW-Tracking-Header: 4b8a7018-3d66-11e8-b497-0edsa87f717b"
+
+            -H "Authorization: Bearer SZrYQsmi9tvGj1XwmKr5lXD4dpXshaY"
+
+            https://api-dev.home.bt.com/v1/customer-basket-orders/carts/{cartId}/items/{itemId}
+      security:
+        - OAuth2: []
+      parameters:
+        - $ref: '#/components/parameters/APIGWTrackingHeader'
+        - $ref: '#/components/parameters/BearerAuthorisation'
+        - $ref: '#/components/parameters/cartId'
+        - $ref: '#/components/parameters/query'
+        - $ref: '#/components/parameters/hierarchy'
+        - $ref: '#/components/parameters/pagesize'
+        - $ref: '#/components/parameters/includeAttachment'
+        - $ref: '#/components/parameters/lastRecordId'
+        - $ref: '#/components/parameters/fields'
+        - $ref: '#/components/parameters/itemId'
+      responses:
+        '200':
+          description: >
+            <p>OK</p><br><p>The payload is a passthrough of data from
+            Salesforce</p>
+          content:
+            application/json:
+              example:
+                totalSize: 0
+                messages:
+                  - code: '152'
+                    severity: INFO
+                    message: Successfully deleted.
+        '400':
+          description: >
+            Bad Request
+
+
+            | Code | Message | Description |
+
+            | ---- | ------- | ----------- |
+
+            | 25 | Missing header: \<parameter\>  | The indicated parameter is
+            missing from the request header. |
+
+            | 26 | Invalid header value: \<parameter\> | The indicated parameter
+            in the request header is not recognised. |
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/failureResponse'
+              example:
+                code: '26'
+                message: Invalid header value:<parameter>
+          headers:
+            APIGW-Exception:
+              $ref: '#/components/headers/Exception'
+            APIGW-Exception-Code:
+              $ref: '#/components/headers/ExceptionCode'
+            APIGW-Exception-System:
+              $ref: '#/components/headers/ExceptionSystem'
+            Content-Type:
+              $ref: '#/components/headers/ContentType'
+        '401':
+          $ref: '#/components/responses/APIGWUnauthorized'
+        '403':
+          $ref: '#/components/responses/APIGWAccessDenied'
+        '405':
+          $ref: '#/components/responses/APIGWMethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/XEEInternalError'
+  /carts/{cartId}/items/{itemId}/pricing:
+    post:
+      summary: Applies an adjustment
+      operationId: postCartsPricing
+      description: >-
+        <p>Functionality is to provide adjustment such as discount, markup, or
+        override to a price for a line item in the cart (Opportunity, quote,
+        order) specified by cart ID parameter and the line item ID.</p>
+
+        <details> <summary><b>Sandbox responses</b></summary> <p>This API is not
+        deployed to sandbox.</p> </details>
+      x-codeSamples:
+        - lang: Shell
+          label: cURL
+          source: >
+            curl -XPOST
+
+            -H "APIGW-Tracking-Header: 4b8a7018-3d66-11e8-b497-0ed5f87f717b"
+
+            -H "Authorization: Bearer SZrYQsmi9tvGj1XwmKr5lXD4dpXshaY"
+
+            -H "Content-Type: application/json"
+
+            https://api-dev.home.bt.com/v1/customer-basket-orders/carts/{cartId}/items/{itemId}/pricing
+
+            {
+                "adjustments": [
+                    {
+                        "AdjustmentValue": 0.0,
+                        "AdjustmentMethod": "Absolute",
+                        "DetailType": "ADJUSTMENT",
+                        "PricingVariableCode": "OT_STD_PRC",
+                        "Field": "vlocity_cmt__OneTimeCharge__c"
+                    }
+                ]
+            }
+      security:
+        - OAuth2: []
+      parameters:
+        - $ref: '#/components/parameters/APIGWTrackingHeader'
+        - $ref: '#/components/parameters/BearerAuthorisation'
+        - $ref: '#/components/parameters/JSONContentType'
+        - $ref: '#/components/parameters/cartId'
+        - $ref: '#/components/parameters/itemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/postCartsPricingRequest'
+      responses:
+        '200':
+          description: >
+            <p>OK</p><br><p>The payload is a passthrough of data from
+            Salesforce</p>
+          content:
+            application/json:
+              example:
+                value:
+                  totalSize: 1
+                  messages: []
+                  records:
+                    - messages: []
+                      actions:
+                        addtocart:
+                          rest:
+                            params:
+                              items:
+                                - quantity: 1
+                                  parentId: 80246000000hhNzAAI
+                                  itemId: 01u46000001Z8aCAAS
+                              cartId: 80146000000h5jmAAA
+                              price: true
+                              validate: true
+                              includeAttachment: false
+                              pagesize: 20
+                              lastRecordId: null
+                              query: null
+                            method: POST
+                            link: >-
+                              /services/apexrest/vlocity_cmt/v2/cpq/carts/80146000000h5jmAAA/items
+                          remote:
+                            params:
+                              methodName: postCartsItems
+                              items:
+                                - quantity: 1
+                                  parentId: 80246000000hhNzAAI
+                                  itemId: 01u46000001Z8aCAAS
+                              cartId: 80146000000h5jmAAA
+                              price: true
+                              validate: true
+                              includeAttachment: false
+                              pagesize: 20
+                              lastRecordId: null
+                              query: null
+                          client:
+                            params: {}
+                        updateitems:
+                          rest:
+                            params:
+                              items:
+                                - itemId: 80246000000hhNzAAI
+                              filters: null
+                              fields: null
+                              cartId: 80146000000h5jmAAA
+                              price: true
+                              validate: true
+                              includeAttachment: false
+                              pagesize: 20
+                              lastRecordId: null
+                              query: null
+                            method: PUT
+                            link: >-
+                              /services/apexrest/vlocity_cmt/v2/cpq/carts/80146000000h5jmAAA/items
+                          remote:
+                            params:
+                              methodName: putCartsItems
+                              items:
+                                - itemId: 80246000000hhNzAAI
+                              filters: null
+                              fields: null
+                              cartId: 80146000000h5jmAAA
+                              price: true
+                              validate: true
+                              includeAttachment: false
+                              pagesize: 20
+                              lastRecordId: null
+                              query: null
+                          client:
+                            params: {}
+                        deleteitem:
+                          rest:
+                            params: {}
+                            method: DELETE
+                            link: >-
+                              /services/apexrest/vlocity_cmt/v2/cpq/carts/80146000000h5jmAAA/items/80246000000hhNzAAI?pagesize=20&includeAttachment=false&validate=true&price=true&cartId=80146000000h5jmAAA&id=80246000000hhNzAAI
+                          remote:
+                            params:
+                              methodName: deleteCartsItems
+                              id: 80246000000hhNzAAI
+                              filters: null
+                              fields: null
+                              cartId: 80146000000h5jmAAA
+                              price: true
+                              validate: true
+                              includeAttachment: false
+                              pagesize: 20
+                              lastRecordId: null
+                              query: null
+                          client:
+                            params: {}
+                        cloneitem:
+                          rest:
+                            params:
+                              items:
+                                - itemId: 80246000000hhNzAAI
+                              id: 80246000000hhNzAAI
+                              cartId: 80146000000h5jmAAA
+                            method: POST
+                            link: >-
+                              /services/apexrest/vlocity_cmt/v2/cpq/carts/80146000000h5jmAAA/items/clone
+                          remote:
+                            params:
+                              methodName: cloneItems
+                              items:
+                                - itemId: 80246000000hhNzAAI
+                              id: 80246000000hhNzAAI
+                              cartId: 80146000000h5jmAAA
+                          client:
+                            params: {}
+        '400':
+          description: >
+            Bad Request
+
+
+            | Code | Message | Description |
+
+            | ---- | ------- | ----------- |
+
+            | 21 | Missing body | This resource requires a body to be provided
+            in the request. |
+
+            | 22 | Invalid body | The body of the request does not conform to a
+            standard and cannot be parsed. |
+
+            | 25 | Missing header: \<parameter\> | The indicated parameter is
+            missing from the request header. |
+
+            | 26 | Invalid header value: \<parameter\> | The indicated parameter
+            in the request header is not recognised. |
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/failureResponse'
+              example:
+                code: '26'
+                message: Invalid header value:<parameter>
+          headers:
+            APIGW-Exception:
+              $ref: '#/components/headers/Exception'
+            APIGW-Exception-Code:
+              $ref: '#/components/headers/ExceptionCode'
+            APIGW-Exception-System:
+              $ref: '#/components/headers/ExceptionSystem'
+            Content-Type:
+              $ref: '#/components/headers/ContentType'
+        '401':
+          $ref: '#/components/responses/APIGWUnauthorized'
+        '403':
+          $ref: '#/components/responses/APIGWAccessDenied'
+        '405':
+          $ref: '#/components/responses/APIGWMethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/XEEInternalError'
+components:
+  securitySchemes:
+    OAuth2:
+      type: oauth2
+      description: This API requires [OAuth API](/node/360) validation.
+      flows:
+        clientCredentials:
+          tokenUrl: >-
+            https://api.platform.bt.com/oauth/accesstoken?grant_type=client_credentials
+          scopes: {}
+  parameters:
+    APIGWTrackingHeader:
+      name: APIGW-Tracking-Header
+      in: header
+      required: true
+      description: >-
+        A unique reference used to track the transaction end to end. The
+        recommended format is UUID (a 36-character alphanumeric string
+        "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX").
+      schema:
+        type: string
+        example: 96bb97fa-b941-46bb-8c4e-86c616c28a13
+        pattern: ^[\w.~:@-]{1,255}$
+    BearerAuthorisation:
+      name: Authorization
+      in: header
+      required: true
+      description: >-
+        This contains the access token obtained from a call to the OAuth API.
+        </br> The access token is prefixed with the word 'Bearer ' to form the
+        authorisation string.
+      schema:
+        example: Bearer <token>
+        type: string
+    JSONContentType:
+      name: Content-Type
+      in: header
+      description: The only supported format for the request body is 'application/json'.
+      required: true
+      schema:
+        type: string
+        example: application/json
+    validate:
+      name: validate
+      in: query
+      description: >-
+        Determines if validation rules are run for the current invocation of the
+        API.
+      required: false
+      schema:
+        type: boolean
+        default: true
+        example: true
+    price:
+      name: price
+      in: query
+      description: If price=false, it will not run pricing engine.
+      required: false
+      schema:
+        type: boolean
+        default: true
+        example: true
+    cartId:
+      name: cartId
+      in: path
+      required: true
+      description: Cart ID is a Slesforce ID for opportunity, quote or order ID required.
+      schema:
+        type: string
+        example: 801360000000oQ9
+    headerFieldSet:
+      name: headerFieldSet
+      in: query
+      required: false
+      description: >-
+        Name of a Salesforce field Set for the given carts opportunity, quote,
+        order which identifies the fields to return in the response.
+      schema:
+        type: string
+        example: fieldSetFeature
+    translation:
+      name: translation
+      in: query
+      description: To get translated labels, default is true CMT 101.
+      required: false
+      schema:
+        type: boolean
+        x-example: true
+    id:
+      name: id
+      in: query
+      description: Used to get details for given Salesforce ID.
+      required: false
+      schema:
+        type: string
+        example: a3b1N000000poiTQAQ
+    hierarchy:
+      name: hierarchy
+      in: query
+      description: Product <i>hierarchy</i>.
+      required: false
+      schema:
+        type: integer
+        example: 2
+    pagesize:
+      name: pagesize
+      in: query
+      description: Number of records to be returned.
+      required: false
+      schema:
+        type: integer
+        example: 10
+    includeAttachment:
+      name: includeAttachment
+      in: query
+      description: Whether product attachments are returned.
+      required: false
+      schema:
+        type: boolean
+        x-example: true
+    lastRecordId:
+      name: lastRecordId
+      in: query
+      description: The last record ID from the previous search result, if available.
+      required: false
+      schema:
+        type: string
+        example: 01uf4000001q1W3AAI
+    fields:
+      name: fields
+      in: query
+      required: false
+      description: List of <i>fields</i> to return in the response, separated by commas.
+      schema:
+        type: array
+        items:
+          type: string
+        example: Id,Name
+    filter:
+      name: filter
+      in: query
+      description: Filter field values.
+      required: false
+      schema:
+        type: string
+        example: vlocity_cmt__ServiceAccountId__c:991360000008eNU_991360000008eNY
+    query:
+      name: query
+      in: query
+      description: Term used to search on result records.
+      schema:
+        type: string
+        example: bundle
+    expandAll:
+      name: expandAll
+      in: query
+      required: false
+      description: Level of hierarchy for assets.
+      schema:
+        type: boolean
+        example: false
+    itemId:
+      name: itemId
+      in: path
+      description: Line item ID under the cart required.
+      required: true
+      schema:
+        type: string
+        example: 80236000009E2InAAK
+  schemas:
+    postCartsRequest:
+      type: object
+      properties:
+        subaction:
+          type: string
+          description: A representation to create a new order.
+          example: createOrder
+        inputFields:
+          type: array
+          description: >-
+            A list of each defined field and input value. Fields must be valid
+            field API names for the Salesforce orders.
+          items:
+            type: object
+            properties:
+              effectivedate:
+                type: string
+                description: >-
+                  Current date and should be greater than or equal to the date
+                  on all the future dated orders of the asset.
+                example: '2021-12-10'
+              status:
+                type: string
+                description: Order <i>status</i>.
+                example: Draft
+              name:
+                type: string
+                description: Order <i>name</i>.
+                example: New TEST CPQ API order
+              accountId:
+                type: string
+                description: Customer account ID.
+                example: 0012500001ddK6ms
+              pricebook2Id:
+                type: string
+                description: Price book to ID.
+                example: 01s4K0000026syw
+              pricebookName:
+                type: string
+                description: Standard price book.
+                example: Standard Price Book
+              pricelistName:
+                type: string
+                description: B2C price list.
+                example: B2C Price List
+              vlocity_cmt__OriginatingChannel__c:
+                type: string
+                description: Originating channel.
+                example: Retail
+        fields:
+          type: string
+          description: Which <i>fields</i> is required to get response.
+          example: >-
+            ID,Name,EffectiveDate,AccountId,Account.Name,vlocity_cmt__EffectiveRecurringTotal__c,vlocity_cmt__EffectiveOneTimeTotal__c,vlocity_cmt__EffectiveOrderTotal__c,TotalAmount,vlocity_cmt__OriginatingChannel__c,OrderNumber,OrderReferenceNumber,Pricebook2Id,pricebookName,pricelistName
+    failureResponse:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          description: Represents the error code.
+        message:
+          type: string
+          description: Represents the error message.
+    message:
+      type: object
+      readOnly: true
+      required:
+        - code
+        - message
+      properties:
+        severity:
+          type: string
+        messageId:
+          type: string
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+          example: Successfully completed
+    putCartsRequest:
+      type: object
+      properties:
+        items:
+          type: object
+          properties:
+            records:
+              type: array
+              items:
+                type: object
+                properties:
+                  attributeCategories:
+                    type: object
+                    properties:
+                      totalSize:
+                        type: string
+                        description: Created an subaction of total size.
+                        example: 1
+                      messages:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/message'
+                      records:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            messages:
+                              type: array
+                              items:
+                                $ref: '#/components/schemas/message'
+                            displaySequence:
+                              type: string
+                              example: 7879
+                            Code__c:
+                              type: string
+                              example: CATEGORY_CODE-78231
+                            Name:
+                              type: string
+                              example: ATTRIBUTE_CATEGORY-41131
+                            id:
+                              type: string
+                              example: a0K1I000002VwDEUA0
+                            productAttributes:
+                              type: object
+                              properties:
+                                totalSize:
+                                  type: string
+                                  description: Created an subaction of total size.
+                                  example: 1
+                                messages:
+                                  type: array
+                                  items:
+                                    $ref: '#/components/schemas/message'
+                                records:
+                                  type: array
+                                  items:
+                                    type: object
+                                    properties:
+                                      messages:
+                                        type: array
+                                        items:
+                                          $ref: '#/components/schemas/message'
+                                      code:
+                                        type: string
+                                        example: CODE-77007
+                                      dataType:
+                                        type: string
+                                        example: number
+                                      inputType:
+                                        type: string
+                                        example: number
+                                      required:
+                                        type: string
+                                        example: true
+                                      readonly:
+                                        type: string
+                                        example: false
+                                      disabled:
+                                        type: string
+                                        example: false
+                                      filterable:
+                                        type: string
+                                        example: true
+                                      attributeId:
+                                        type: string
+                                        example: a0L1I00000107vOUAQ
+                                      label:
+                                        type: string
+                                        example: ATTRIBUTE-29707
+                                      displaySequence:
+                                        type: string
+                                        example: -1
+                                      hasRules:
+                                        type: string
+                                        example: true
+                                      hidden:
+                                        type: string
+                                        example: false
+                                      cloneable:
+                                        type: string
+                                        example: true
+                                      isNotTranslatable:
+                                        type: string
+                                        example: false
+                                      values:
+                                        type: array
+                                        items:
+                                          type: object
+                                          properties:
+                                            readonly:
+                                              type: string
+                                              example: false
+                                            disabled:
+                                              type: string
+                                              example: false
+                                      userValues:
+                                        type: string
+                                        example: 12 Months
+                  PricebookEntry:
+                    type: object
+                    properties:
+                      Product2Id:
+                        type: string
+                        example: 01t1I000001Q9PIQA0
+                      Pricebook2Id:
+                        type: string
+                        example: 01s1I000006oNmAQAU
+                      Id:
+                        type: string
+                        example: 01u1I000001sNdiQAE
+                      Product2:
+                        type: object
+                        properties:
+                          vlocity_cmt__IsConfigurable__c:
+                            type: string
+                            example: false
+                          vlocity_cmt__Type__c:
+                            type: string
+                            example: None
+                          Id:
+                            type: string
+                            example: 01t1I000001Q9PIQA0
+                          Name:
+                            type: string
+                            example: PRODUCT-68097
+    postCartsItemsResponse:
+      type: object
+      properties:
+        totalSize:
+          type: string
+          description: Created an subaction of <i>totalSize</i>.
+          example: 1
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/message'
+        actions:
+          type: object
+          properties:
+            itempricesupdated:
+              type: object
+              properties:
+                rest:
+                  type: object
+                  properties:
+                    params:
+                      type: object
+                    method:
+                      type: string
+                      example: GET
+                    link:
+                      type: string
+                      example: >-
+                        /services/apexrest/h_cpq_daily/v2/cpq/carts/801f4000006lI3pAAE/price?price=false
+                remote:
+                  type: object
+                  properties:
+                    params:
+                      type: object
+                      properties:
+                        price:
+                          type: string
+                          example: false
+                        cartId:
+                          type: string
+                          example: 801f4000006lI3pAAE
+                        methodName:
+                          type: string
+                          example: getCartLineItemPrices
+                client:
+                  type: object
+                  properties:
+                    params:
+                      type: object
+        records:
+          type: array
+          items:
+            type: object
+            properties:
+              messages:
+                type: array
+                items:
+                  $ref: '#/components/schemas/message'
+              actions:
+                type: object
+                properties:
+                  addtocart:
+                    type: object
+                    properties:
+                      rest:
+                        type: object
+                        properties:
+                          params:
+                            type: object
+                            properties:
+                              items:
+                                type: array
+                                items:
+                                  type: object
+                                  properties:
+                                    quantity:
+                                      type: string
+                                      example: 1
+                                    itemId:
+                                      type: string
+                                      example: 01u25000009vJY8AAM
+                              includeAttachment:
+                                type: string
+                                example: false
+                              pagesize:
+                                type: string
+                                example: 5
+                              cartId:
+                                type: string
+                                example: fal80125000002Q6KXAA0se
+                              price:
+                                type: string
+                                example: true
+                              lastRecordId:
+                                type: string
+                                example: null
+                              hierarchy:
+                                type: string
+                                example: 0
+                              query:
+                                type: string
+                                example: null
+                          method:
+                            type: string
+                            example: POST
+                          link:
+                            type: string
+                            example: >-
+                              /services/apexrest/vlocity_cmt__/v2/cpq/carts/80141000000Cg8HAAS/items
+                      remote:
+                        type: object
+                        properties:
+                          params:
+                            type: object
+                            properties:
+                              price:
+                                type: string
+                                example: true
+                              validate:
+                                type: string
+                                example: true
+                              includeAttachment:
+                                type: string
+                                example: false
+                              pagesize:
+                                type: string
+                                example: 5
+                              lastRecordId:
+                                type: string
+                                example: null
+                              hierarchy:
+                                type: string
+                                example: 0
+                              query:
+                                type: string
+                                example: null
+                              items:
+                                type: array
+                                items:
+                                  type: object
+                                  properties:
+                                    parentId:
+                                      type: string
+                                      example: 80241000000HalcAAC
+                                    quantity:
+                                      type: string
+                                      example: 1
+                                    itemId:
+                                      type: string
+                                      example: 01u41000001QPtsAAG
+                              cartId:
+                                type: string
+                                example: 80141000000Cg8HAAS
+                              methodName:
+                                type: string
+                                example: postCartsItems
+                      client:
+                        type: object
+                        properties:
+                          params:
+                            type: object
+                  updateitems:
+                    type: object
+                    properties:
+                      rest:
+                        type: object
+                        properties:
+                          params:
+                            type: object
+                            properties:
+                              items:
+                                type: array
+                                items:
+                                  type: object
+                                  properties:
+                                    quantity:
+                                      type: string
+                                      example: 1
+                                    itemId:
+                                      type: string
+                                      example: 01u25000009vJY8AAM
+                              includeAttachment:
+                                type: string
+                                example: false
+                              pagesize:
+                                type: string
+                                example: 5
+                              lastRecordId:
+                                type: string
+                                example: null
+                              hierarchy:
+                                type: string
+                                example: 0
+                              query:
+                                type: string
+                                example: null
+                          method:
+                            type: string
+                            example: PUT
+                          link:
+                            type: string
+                            example: >-
+                              /services/apexrest/vlocity_cmt__/v2/cpq/carts/80141000000Cg8HAAS/items
+                      remote:
+                        type: object
+                        properties:
+                          params:
+                            type: object
+                            properties:
+                              price:
+                                type: string
+                                example: true
+                              validate:
+                                type: string
+                                example: true
+                              includeAttachment:
+                                type: string
+                                example: false
+                              pagesize:
+                                type: string
+                                example: 5
+                              lastRecordId:
+                                type: string
+                                example: null
+                              hierarchy:
+                                type: string
+                                example: 0
+                              query:
+                                type: string
+                                example: null
+                              items:
+                                type: array
+                                items:
+                                  type: object
+                                  properties:
+                                    parentId:
+                                      type: string
+                                      example: 80241000000HalcAAC
+                                    quantity:
+                                      type: string
+                                      example: 1
+                                    itemId:
+                                      type: string
+                                      example: 01u41000001QPtsAAG
+                              cartId:
+                                type: string
+                                example: 80141000000Cg8HAAS
+                              methodName:
+                                type: string
+                                example: postCartsItems
+                      client:
+                        type: object
+                        properties:
+                          params:
+                            type: object
+              displaySequence:
+                type: string
+                example: -1
+              Id:
+                type: object
+                properties:
+                  value:
+                    type: string
+                    example: 80241000000HalcAAC
+                  messages:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/message'
+                  label:
+                    type: string
+                    example: Order product ID
+                  hidden:
+                    type: string
+                    example: false
+                  fieldName:
+                    type: string
+                    example: id
+                  editable:
+                    type: string
+                    example: false
+                  dataType:
+                    type: string
+                    example: id
+                  actions:
+                    type: object
+              Pricebook2Id:
+                type: string
+                example: 01s41000005dPYQAA2
+              Product2Id:
+                type: string
+                example: 01t41000000sYaSAAU
+              UnitPrice:
+                type: object
+                properties:
+                  value:
+                    type: string
+                    example: 80241000000HalcAAC
+                  messages:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/message'
+                  label:
+                    type: string
+                    example: Order product ID
+                  hidden:
+                    type: string
+                    example: false
+                  fieldName:
+                    type: string
+                    example: id
+                  editable:
+                    type: string
+                    example: false
+                  dataType:
+                    type: string
+                    example: id
+                  actions:
+                    type: object
+              Name:
+                type: string
+                example: GC 2
+              IsActive:
+                type: string
+                example: true
+              Product2:
+                type: object
+                properties:
+                  attributes:
+                    type: object
+                    properties:
+                      Type:
+                        type: string
+                        example: Product2
+                      url:
+                        type: string
+                        example: >-
+                          /services/data/v38.0/sobjects/Product2/01t41000000sYaSAAU
+                  Id:
+                    type: string
+                    example: 01t41000000sYaSAAU
+                  Name:
+                    type: string
+                    example: GC 2
+                  vlocity_cmt__IsConfigurable__c:
+                    type: string
+                    example: false
+                  vlocity_cmt__Type__c:
+                    type: string
+                    example: None
+                  vlocity_cmt__SubType__c:
+                    type: string
+                    example: None
+                  RecordTypeId:
+                    type: string
+                    example: None
+                  vlocity_cmt__JSONAttribute__c:
+                    type: string
+                    example: null
+              productId:
+                type: string
+                example: 01t41000000sYaSAAU
+              defaultQuantity:
+                type: string
+                example: 1
+              minQuantity:
+                type: string
+                example: 0
+              maxQuantity:
+                type: string
+                example: 99999
+              sActive:
+                type: string
+                example: true
+              groupMinQuantity:
+                type: string
+                example: 0
+              groupMaxQuantity:
+                type: string
+                example: 99999
+              sequenceNumber:
+                type: string
+                example: 1
+              productChildItemDefinition:
+                type: object
+                properties:
+                  attributes:
+                    type: object
+                    properties:
+                      Type:
+                        type: string
+                        example: Product2
+                      url:
+                        type: string
+                        example: >-
+                          /services/data/v38.0/sobjects/Product2/01t41000000sYaSAAU
+                  Id:
+                    type: string
+                    example: 01t41000000sYaSAAU
+                  Name:
+                    type: string
+                    example: GC 2
+                  vlocity_cmt__IsConfigurable__c:
+                    type: string
+                    example: false
+                  vlocity_cmt__Type__c:
+                    type: string
+                    example: None
+                  vlocity_cmt__SubType__c:
+                    type: string
+                    example: None
+                  RecordTypeId:
+                    type: string
+                    example: None
+                  vlocity_cmt__JSONAttribute__c:
+                    type: string
+                    example: null
+              productHierarchyPath:
+                type: string
+                example: 01t41000000sYaSAAU
+              name:
+                type: string
+                example: GC 2
+              isVirtualItem:
+                type: string
+                example: false
+              itemType:
+                type: string
+                example: lineItem
+              PricebookEntryId:
+                type: object
+                properties:
+                  value:
+                    type: string
+                    example: 80241000000HalcAAC
+                  messages:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/message'
+                  label:
+                    type: string
+                    example: Order product ID
+                  hidden:
+                    type: string
+                    example: false
+                  fieldName:
+                    type: string
+                    example: id
+                  editable:
+                    type: string
+                    example: false
+                  dataType:
+                    type: string
+                    example: id
+                  actions:
+                    type: object
+              Quantity:
+                type: object
+                properties:
+                  value:
+                    type: string
+                    example: 80241000000HalcAAC
+                  messages:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/message'
+                  label:
+                    type: string
+                    example: Order product ID
+                  hidden:
+                    type: string
+                    example: false
+                  fieldName:
+                    type: string
+                    example: id
+                  editable:
+                    type: string
+                    example: false
+                  dataType:
+                    type: string
+                    example: id
+                  actions:
+                    type: object
+              vlocity_cmt__OneTimeTotal__c:
+                type: object
+                properties:
+                  value:
+                    type: string
+                    example: 80241000000HalcAAC
+                  messages:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/message'
+                  label:
+                    type: string
+                    example: Order product ID
+                  hidden:
+                    type: string
+                    example: false
+                  fieldName:
+                    type: string
+                    example: id
+                  editable:
+                    type: string
+                    example: false
+                  dataType:
+                    type: string
+                    example: id
+                  actions:
+                    type: object
+              vlocity_cmt__SupplementalAction__c:
+                type: object
+                properties:
+                  value:
+                    type: string
+                    example: 80241000000HalcAAC
+                  messages:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/message'
+                  label:
+                    type: string
+                    example: Order product ID
+                  hidden:
+                    type: string
+                    example: false
+                  fieldName:
+                    type: string
+                    example: id
+                  editable:
+                    type: string
+                    example: false
+                  dataType:
+                    type: string
+                    example: id
+                  actions:
+                    type: object
+              vlocity_cmt__RecurringTotal__c:
+                type: object
+                properties:
+                  value:
+                    type: string
+                    example: 80241000000HalcAAC
+                  messages:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/message'
+                  label:
+                    type: string
+                    example: Order product ID
+                  hidden:
+                    type: string
+                    example: false
+                  fieldName:
+                    type: string
+                    example: id
+                  editable:
+                    type: string
+                    example: false
+                  dataType:
+                    type: string
+                    example: id
+                  actions:
+                    type: object
+              vlocity_cmt__OneTimeCharge__c:
+                type: object
+                properties:
+                  value:
+                    type: string
+                    example: 80241000000HalcAAC
+                  messages:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/message'
+                  label:
+                    type: string
+                    example: Order product ID
+                  hidden:
+                    type: string
+                    example: false
+                  fieldName:
+                    type: string
+                    example: id
+                  editable:
+                    type: string
+                    example: false
+                  dataType:
+                    type: string
+                    example: id
+                  actions:
+                    type: object
+              vlocity_cmt__OneTimeCalculatedPrice__c:
+                type: object
+                properties:
+                  value:
+                    type: string
+                    example: 80241000000HalcAAC
+                  messages:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/message'
+                  label:
+                    type: string
+                    example: Order product ID
+                  hidden:
+                    type: string
+                    example: false
+                  fieldName:
+                    type: string
+                    example: id
+                  editable:
+                    type: string
+                    example: false
+                  dataType:
+                    type: string
+                    example: id
+                  actions:
+                    type: object
+              vlocity_cmt__OneTimeManualDiscount__c:
+                type: object
+                properties:
+                  value:
+                    type: string
+                    example: 80241000000HalcAAC
+                  messages:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/message'
+                  label:
+                    type: string
+                    example: Order product ID
+                  hidden:
+                    type: string
+                    example: false
+                  fieldName:
+                    type: string
+                    example: id
+                  editable:
+                    type: string
+                    example: false
+                  dataType:
+                    type: string
+                    example: id
+                  actions:
+                    type: object
+              vlocity_cmt__RecurringCharge__c:
+                type: object
+                properties:
+                  value:
+                    type: string
+                    example: 80241000000HalcAAC
+                  messages:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/message'
+                  label:
+                    type: string
+                    example: Order product ID
+                  hidden:
+                    type: string
+                    example: false
+                  fieldName:
+                    type: string
+                    example: id
+                  editable:
+                    type: string
+                    example: false
+                  dataType:
+                    type: string
+                    example: id
+                  actions:
+                    type: object
+              vlocity_cmt__RecurringCalculatedPrice__c:
+                type: object
+                properties:
+                  value:
+                    type: string
+                    example: 80241000000HalcAAC
+                  messages:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/message'
+                  label:
+                    type: string
+                    example: Order product ID
+                  hidden:
+                    type: string
+                    example: false
+                  fieldName:
+                    type: string
+                    example: id
+                  editable:
+                    type: string
+                    example: false
+                  dataType:
+                    type: string
+                    example: id
+                  actions:
+                    type: object
+              vlocity_cmt__RecurringManualDiscount__c:
+                type: object
+                properties:
+                  value:
+                    type: string
+                    example: 80241000000HalcAAC
+                  messages:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/message'
+                  label:
+                    type: string
+                    example: Order product ID
+                  hidden:
+                    type: string
+                    example: false
+                  fieldName:
+                    type: string
+                    example: id
+                  editable:
+                    type: string
+                    example: false
+                  dataType:
+                    type: string
+                    example: id
+                  actions:
+                    type: object
+              PricebookEntry:
+                type: object
+                properties:
+                  attributes:
+                    type: object
+                    properties:
+                      Type:
+                        type: string
+                        example: Product2
+                      url:
+                        type: string
+                        example: >-
+                          /services/data/v38.0/sobjects/Product2/01t41000000sYaSAAU
+                  Id:
+                    type: string
+                    example: 01t41000000sYaSAAU
+                  Name:
+                    type: string
+                    example: GC 2
+                  vlocity_cmt__IsConfigurable__c:
+                    type: string
+                    example: false
+                  vlocity_cmt__Type__c:
+                    type: string
+                    example: None
+                  vlocity_cmt__SubType__c:
+                    type: string
+                    example: None
+                  RecordTypeId:
+                    type: string
+                    example: None
+                  vlocity_cmt__JSONAttribute__c:
+                    type: string
+                    example: null
+              vlocity_cmt__ServiceAccountId__r:
+                type: object
+                properties:
+                  attributes:
+                    type: object
+                    properties:
+                      Type:
+                        type: string
+                        example: Product2
+                      url:
+                        type: string
+                        example: >-
+                          /services/data/v38.0/sobjects/Product2/01t41000000sYaSAAU
+                  Id:
+                    type: string
+                    example: 01t41000000sYaSAAU
+                  Name:
+                    type: string
+                    example: GC 2
+                  vlocity_cmt__IsConfigurable__c:
+                    type: string
+                    example: false
+                  vlocity_cmt__Type__c:
+                    type: string
+                    example: None
+                  vlocity_cmt__SubType__c:
+                    type: string
+                    example: None
+                  RecordTypeId:
+                    type: string
+                    example: None
+                  vlocity_cmt__JSONAttribute__c:
+                    type: string
+                    example: null
+              vlocity_cmt__BillingAccountId__r:
+                type: object
+                properties:
+                  attributes:
+                    type: object
+                    properties:
+                      Type:
+                        type: string
+                        example: Product2
+                      url:
+                        type: string
+                        example: >-
+                          /services/data/v38.0/sobjects/Product2/01t41000000sYaSAAU
+                  Id:
+                    type: string
+                    example: 01t41000000sYaSAAU
+                  Name:
+                    type: string
+                    example: GC 2
+                  vlocity_cmt__IsConfigurable__c:
+                    type: string
+                    example: false
+                  vlocity_cmt__Type__c:
+                    type: string
+                    example: None
+                  vlocity_cmt__SubType__c:
+                    type: string
+                    example: None
+                  RecordTypeId:
+                    type: string
+                    example: None
+                  vlocity_cmt__JSONAttribute__c:
+                    type: string
+                    example: null
+              vlocity_cmt__InCartQuantityMap__c:
+                type: object
+                properties:
+                  value:
+                    type: string
+                    example: 80241000000HalcAAC
+                  messages:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/message'
+                  label:
+                    type: string
+                    example: Order product ID
+                  hidden:
+                    type: string
+                    example: false
+                  fieldName:
+                    type: string
+                    example: id
+                  editable:
+                    type: string
+                    example: false
+                  dataType:
+                    type: string
+                    example: id
+                  actions:
+                    type: object
+              vlocity_cmt__JSONAttribute__c:
+                type: object
+                properties:
+                  value:
+                    type: string
+                    example: 80241000000HalcAAC
+                  messages:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/message'
+                  label:
+                    type: string
+                    example: Order product ID
+                  hidden:
+                    type: string
+                    example: false
+                  fieldName:
+                    type: string
+                    example: id
+                  editable:
+                    type: string
+                    example: false
+                  dataType:
+                    type: string
+                    example: id
+                  actions:
+                    type: object
+    postCartsItemRequest:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              itemId:
+                type: string
+                example: 01uf400000HY8YuAAL,01uf400000HY8YkAAL
+    postReplaceOffersRequest:
+      type: object
+      properties:
+        price:
+          type: boolean
+          description: Populated price.
+          example: true
+        targetOfferIdToItemIds:
+          type: string
+          description: Price book entry ID of target to root line item ID of source.
+          example: 01uf40000039ps9AAA:802f400000Pxl2mAAB
+    postCartsPricingRequest:
+      type: object
+      properties:
+        adjustments:
+          type: array
+          items:
+            type: object
+            properties:
+              AdjustmentValue:
+                type: string
+                example: '-10'
+              AdjustmentMethod:
+                type: string
+                example: absolute
+              DetailType:
+                type: string
+                example: OVERIDE
+              PricingVariableCode:
+                type: string
+                example: REC_MNTH_STD_PRC
+              Field:
+                type: string
+                example: vlocity_cmt__RecurringCharge__c
+  headers:
+    Exception:
+      schema:
+        type: string
+      description: Header carrying the message of the exception.
+      required: true
+    ExceptionCode:
+      schema:
+        type: string
+      description: Header carrying the code of the exception.
+      required: true
+    ExceptionSystem:
+      schema:
+        type: string
+      description: Header carrying the system from which the exception has originated.
+      required: true
+    ContentType:
+      schema:
+        type: string
+      description: This indicates the format of the error response.
+      required: true
+  responses:
+    APIGWUnauthorized:
+      description: >
+        Unauthorized
+
+
+        | Code | Message | Description |
+
+        | ---- | ------- | ----------- |
+
+        | 40 | Missing credentials | The <i>Authorization</i> parameter is
+        missing. |
+
+        | 41 | Invalid credentials | The <i>Authorization</i> parameter is not
+        valid. |
+
+        | 42 | Expired credentials | Renew the access token using the OAuth API
+        and try again. |
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/failureResponse'
+          example:
+            code: '41'
+            message: Invalid credentials
+      headers:
+        APIGW-Exception:
+          $ref: '#/components/headers/Exception'
+        APIGW-Exception-Code:
+          $ref: '#/components/headers/ExceptionCode'
+        APIGW-Exception-System:
+          $ref: '#/components/headers/ExceptionSystem'
+        Content-Type:
+          $ref: '#/components/headers/ContentType'
+    APIGWAccessDenied:
+      description: >
+        Forbidden
+
+
+        | Code | Message | Description |
+
+        | ---- | ------- | ----------- |
+
+        | 50 | Access denied | The client application is not authorised to call
+        this resource. |
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/failureResponse'
+          example:
+            code: '50'
+            message: Access denied
+      headers:
+        APIGW-Exception:
+          $ref: '#/components/headers/Exception'
+        APIGW-Exception-Code:
+          $ref: '#/components/headers/ExceptionCode'
+        APIGW-Exception-System:
+          $ref: '#/components/headers/ExceptionSystem'
+        Content-Type:
+          $ref: '#/components/headers/ContentType'
+    APIGWMethodNotAllowed:
+      description: >
+        Method Not Allowed
+
+
+        | Code | Message   | Description |
+
+        | ---- | -------   | ----------- |
+
+        | 61 | Method not allowed | The requested method is not supported by
+        this resource. |   
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/failureResponse'
+          example:
+            code: '61'
+            message: Method not allowed
+      headers:
+        APIGW-Exception:
+          $ref: '#/components/headers/Exception'
+        APIGW-Exception-Code:
+          $ref: '#/components/headers/ExceptionCode'
+        APIGW-Exception-System:
+          $ref: '#/components/headers/ExceptionSystem'
+        Content-Type:
+          $ref: '#/components/headers/ContentType'
+    XEEInternalError:
+      description: |
+        Internal Server Error
+
+        | Code | Message   | Description |
+        | ---- | -------   | ----------- |
+        | 01 | Internal Error   | BT error code. |
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/failureResponse'
+          example:
+            code: '01'
+            message: Internal Error
+      headers:
+        X-EE-Exception:
+          $ref: '#/components/headers/Exception'
+        X-EE-Exception-Code:
+          $ref: '#/components/headers/ExceptionCode'
+        X-EE-Exception-System:
+          $ref: '#/components/headers/ExceptionSystem'
+        Content-Type:
+          $ref: '#/components/headers/ContentType'
+ 

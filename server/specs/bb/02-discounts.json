@@ -1,0 +1,292 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Available Discounts API",
+    "description": "Evaluates a cart and returns eligible recurring discounts, one-time discounts, and products with no applicable discounts.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/discounts/available": {
+      "post": {
+        "tags": [
+          "Discounts"
+        ],
+        "summary": "Get Available Discounts",
+        "description": "Returns available recurring and one-time discounts for products in a cart.",
+        "operationId": "getAvailableDiscounts",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscountRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Discounts evaluated successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscountResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DiscountRequest": {
+        "type": "object",
+        "properties": {
+          "cart": {
+            "type": "object",
+            "properties": {
+              "cartId": {
+                "type": "string",
+                "example": "801Vd00000Ji2eYIAR"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CartItem"
+                }
+              }
+            }
+          },
+          "journeyType": {
+            "type": "string",
+            "example": "Provide"
+          },
+          "installationPostCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "agentCADGroups": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "agentEIN": {
+            "type": "string",
+            "nullable": true
+          },
+          "channel": {
+            "type": "string",
+            "example": "Digital"
+          }
+        }
+      },
+      "CartItem": {
+        "type": "object",
+        "properties": {
+          "productName": {
+            "type": "string"
+          },
+          "productCode": {
+            "type": "string"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "action": {
+            "type": "string",
+            "example": "Add"
+          },
+          "minimumTerm": {
+            "$ref": "#/components/schemas/Term"
+          },
+          "productPrice": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductPrice"
+            }
+          }
+        }
+      },
+      "ProductPrice": {
+        "type": "object",
+        "properties": {
+          "unit": {
+            "type": "string",
+            "example": "GBP"
+          },
+          "value": {
+            "type": "number",
+            "format": "double"
+          },
+          "productChargeType": {
+            "type": "string",
+            "enum": [
+              "OneTime",
+              "Recurring"
+            ]
+          }
+        }
+      },
+      "Term": {
+        "type": "object",
+        "properties": {
+          "unit": {
+            "type": "string",
+            "example": "M"
+          },
+          "length": {
+            "type": "integer",
+            "example": 24
+          },
+          "displayName": {
+            "type": "string",
+            "example": "24 months"
+          }
+        }
+      },
+      "DiscountResponse": {
+        "type": "object",
+        "properties": {
+          "actions": {
+            "$ref": "#/components/schemas/DiscountActions"
+          }
+        }
+      },
+      "DiscountActions": {
+        "type": "object",
+        "properties": {
+          "recurringDiscounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiscountedItem"
+            }
+          },
+          "oneTimeDiscounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiscountedItem"
+            }
+          },
+          "noDiscount": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoDiscountItem"
+            }
+          }
+        }
+      },
+      "DiscountedItem": {
+        "type": "object",
+        "properties": {
+          "lineItemId": {
+            "type": "string"
+          },
+          "productCode": {
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "productPrice": {
+            "$ref": "#/components/schemas/ProductPrice"
+          },
+          "discount": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Discount"
+            }
+          }
+        }
+      },
+      "Discount": {
+        "type": "object",
+        "properties": {
+          "discountName": {
+            "type": "string"
+          },
+          "discountDisplayName": {
+            "type": "string"
+          },
+          "discountId": {
+            "type": "string"
+          },
+          "discountProductCode": {
+            "type": "string"
+          },
+          "discountType": {
+            "type": "string",
+            "example": "AmountOff"
+          },
+          "amount": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiscountAmount"
+            }
+          },
+          "discountDuration": {
+            "$ref": "#/components/schemas/Term"
+          }
+        }
+      },
+      "DiscountAmount": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "example": "£5.00"
+          },
+          "displayIndex": {
+            "type": "integer"
+          },
+          "value": {
+            "type": "number"
+          },
+          "cartValue": {
+            "type": "number"
+          },
+          "selected": {
+            "type": "boolean"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      },
+      "NoDiscountItem": {
+        "type": "object",
+        "properties": {
+          "lineItemId": {
+            "type": "string"
+          },
+          "productCode": {
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "productPrice": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductPrice"
+            }
+          }
+        }
+      }
+    }
+  }
+}

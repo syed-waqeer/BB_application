@@ -1,0 +1,52 @@
+{
+  "id": "dv",
+  "name": "Digital Voice for Business",
+  "shortName": "Digital Voice",
+  "contractTerm": "24",
+  "contractMonths": 24,
+  "annualPriceIncrement": 1,
+  "testPostcode": "AB10 1AU",
+  "payload": {
+    "root": [
+      "V0002588",
+      "Digital Voice for Business"
+    ],
+    "service": [
+      "V0002589",
+      "IP Voice"
+    ],
+    "serviceUsersAttr": "totalNumberOfUsers",
+    "packageName": "Voice Package",
+    "packageTypeAttr": "typeOfPackage",
+    "numbers": [
+      "V0002594",
+      "Numbers"
+    ],
+    "additionalNumbers": [
+      "V0002595",
+      "Additional Numbers"
+    ],
+    "directory": [
+      "V0002596",
+      "Directory Entry"
+    ],
+    "addOnName": "Voice Add On",
+    "devicesBundle": [
+      "V0003386",
+      "Digital Voice for Business-Devices"
+    ],
+    "devices": [
+      "V0002590",
+      "Devices"
+    ],
+    "delivery": [
+      "V0002599",
+      "Equipment Delivery"
+    ],
+    "deviceNames": {
+      "V0002597": "IP Phone",
+      "V0002598": "Headset",
+      "V0002601": "Peripheral"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "dv-order-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Backend API for the BT ordering simulator (Digital Voice + Business Broadband). Catalogue, address, OTP, cart, appointments, orders. SQLite storage.",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "reset-db": "node -e \"require('fs').rmSync('data',{recursive:true,force:true});console.log('Deleted server/data (carts, orders, OTPs). Stop the API before running this.')\"",
+    "test:bb": "tsx tests/bb-clj.ts"
+  },
+  "dependencies": {
+    "@apidevtools/json-schema-ref-parser": "^16.0.8",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "swagger-ui-express": "^5.0.1",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.6",
+    "@types/swagger-ui-express": "^4.1.8",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,231 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Basket API - Add Child Product",
+    "version": "1.0.0",
+    "description": "Adds a child offer such as Managed Install (N0001093) to an existing basket line item."
+  },
+  "paths": {
+    "/v3/catalogs/{catalogCode}/basket/{cartContextKey}": {
+      "post": {
+        "tags": [
+          "Basket"
+        ],
+        "summary": "Add Child Product to Basket",
+        "operationId": "addChildProductToBasket",
+        "parameters": [
+          {
+            "name": "catalogCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "CTLG_SME_Digital_BroadbandOnly"
+          },
+          {
+            "name": "cartContextKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "333ce5ecd7c3d039dd5897dacc20986f"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddChildBasketRequest"
+              },
+              "example": {
+                "bundleContextKey": "0e18d7618af3ba32919275f5c2b99ace",
+                "basketAction": "addWithNoConfig",
+                "offer": "N0001093",
+                "parentHierarchyPath": "01t3L000005vUiXQAU<01t3L000004UdZSQA0<01t3L000004UdYRQA0",
+                "parentLineItemKey": "19ce4d905d80719c953a7db63b46a0e0"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Managed Install child product successfully added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddChildBasketResponse"
+                },
+                "example": {
+                  "cartContextKey": "0c68fd1df8479a18a8737820182b2bd2",
+                  "totalSize": 1,
+                  "records": [
+                    {
+                      "id": "802Vd00000IX00bIAD",
+                      "productCode": "N0001093",
+                      "productName": "Managed Install",
+                      "quantity": 1,
+                      "lineNumber": "0001.0001.0004",
+                      "action": "Add",
+                      "oneTimeCharge": 0.0,
+                      "recurringCharge": 0.0
+                    }
+                  ],
+                  "messages": [],
+                  "errorCode": "INVOKE-200",
+                  "error": "OK"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Basket not found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AddChildBasketRequest": {
+        "type": "object",
+        "required": [
+          "bundleContextKey",
+          "basketAction",
+          "offer",
+          "parentHierarchyPath",
+          "parentLineItemKey"
+        ],
+        "properties": {
+          "bundleContextKey": {
+            "type": "string",
+            "description": "Bundle context key returned by basket action."
+          },
+          "basketAction": {
+            "type": "string",
+            "enum": [
+              "addWithNoConfig"
+            ]
+          },
+          "offer": {
+            "type": "string",
+            "description": "Offer code of child product.",
+            "example": "N0001093"
+          },
+          "parentHierarchyPath": {
+            "type": "string",
+            "description": "Hierarchy path identifying parent product."
+          },
+          "parentLineItemKey": {
+            "type": "string",
+            "description": "Parent basket line item key."
+          }
+        }
+      },
+      "AddChildBasketResponse": {
+        "type": "object",
+        "properties": {
+          "cartContextKey": {
+            "type": "string",
+            "description": "New cart context key generated after basket update."
+          },
+          "totalSize": {
+            "type": "integer",
+            "example": 1
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BasketLineItem"
+            }
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "errorCode": {
+            "type": "string",
+            "example": "INVOKE-200"
+          },
+          "error": {
+            "type": "string",
+            "example": "OK"
+          }
+        }
+      },
+      "BasketLineItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "802Vd00000IX00bIAD"
+          },
+          "productCode": {
+            "type": "string",
+            "example": "N0001093"
+          },
+          "productName": {
+            "type": "string",
+            "example": "Managed Install"
+          },
+          "quantity": {
+            "type": "integer",
+            "example": 1
+          },
+          "lineNumber": {
+            "type": "string",
+            "example": "0001.0001.0004"
+          },
+          "action": {
+            "type": "string",
+            "example": "Add"
+          },
+          "oneTimeCharge": {
+            "type": "number",
+            "format": "double",
+            "example": 0.0
+          },
+          "recurringCharge": {
+            "type": "number",
+            "format": "double",
+            "example": 0.0
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "errorCode": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

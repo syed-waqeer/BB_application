@@ -1,0 +1,194 @@
+{
+  "_source": "Transcribed from screenshots 01-04 (_source/screenshots). Text visible on screen but NOT present in the captured JSON.",
+  "companySizeModal": {
+    "title": "Let us know your company size",
+    "intro": "Before you choose your packages, select your company size to tailor your order experience.",
+    "options": [
+      {
+        "value": "1-10",
+        "label": "1-10 employees"
+      },
+      {
+        "value": "11+",
+        "label": "11+ employees"
+      }
+    ],
+    "notice": {
+      "title": "Existing Cloud Voice/Cloud Voice Express (Digital Line) customer?",
+      "body": "Digital Voice for Business isn't compatible with your existing Cloud Voice set-up.",
+      "link": "Chat with us"
+    },
+    "save": "Save"
+  },
+  "packagesPage": {
+    "title": "Packages",
+    "intro": "You can mix and match users across the different packages to suit your team.",
+    "companySizeLabel": "Company size:",
+    "viewOffers": "View 3 offers",
+    "comparePackages": "Compare packages",
+    "includedApps": "Included apps:",
+    "viewAllFeatures": "View all features",
+    "perUserMonth": "a user/month (ex VAT)",
+    "increasesLabel": "Monthly bill increases to:",
+    "additionalNumbersNote": "Certain features require additional numbers"
+  },
+  "packageCards": {
+    "Essential": {
+      "tag": "Calling only",
+      "summary": "Reliable core features for single users or simple callings needs.",
+      "lead": null,
+      "bullets": [
+        "Unlimited calls to UK mobiles and landlines - calls lasting above 1 hour charged per min",
+        "Voicemail and call forwarding"
+      ],
+      "showsAdditionalNumbersNote": false,
+      "apps": [
+        "Webex Softphone"
+      ]
+    },
+    "Enhanced": {
+      "tag": "Calling | Flexibility",
+      "summary": "Advanced call routing and collaboration to streamline busy, operational teams.",
+      "lead": "All features of Essential,",
+      "bullets": [
+        "Route incoming calls to a specific group of users",
+        "Automated menu to direct callers",
+        "See quickly whether a colleague's phone is busy before transferring the call"
+      ],
+      "showsAdditionalNumbersNote": true,
+      "apps": [
+        "Webex Softphone",
+        "Call Analytics"
+      ]
+    },
+    "Extra": {
+      "tag": "Calling | Flexibility | Collaboration",
+      "summary": "Large scale collaboration solution to coordinate multiple teams, locations and systems.",
+      "lead": "All features of Essential and Enhanced,",
+      "bullets": [
+        "Up to 10 additional phone numbers per user - charges apply for extra numbers",
+        "Automatic callback when a busy line gets free",
+        "Accept/reject calls that meet specific criteria"
+      ],
+      "showsAdditionalNumbersNote": true,
+      "apps": [
+        "Webex Basic",
+        "Call Analytics",
+        "Call Recording"
+      ]
+    }
+  },
+  "priceRiseDates": [
+    "1 April 2027",
+    "1 April 2028"
+  ],
+  "extras": {
+    "additionalNumbers": {
+      "title": "Additional numbers",
+      "body": "Each user receives a phone number with their package, but shared business services and call routing features like hunt groups and auto attendant require an additional number for each. You can also use additional numbers for certain departments, call queues, or to use specific local numbers for certain areas.",
+      "learnMore": "Learn more",
+      "priceSuffix": "a user / month (ex VAT)",
+      "cta": "Buy additional numbers"
+    },
+    "international": {
+      "title": "Need international calling?",
+      "body": "Pick from 100, 500 or 1000 minutes a month for global coverage. Minutes are shared across all users in your package(s).",
+      "learnMore": "Learn more",
+      "countries": "View 74+ supported countries",
+      "pricePrefix": "Starts from",
+      "priceSuffix": "/ month (ex VAT)",
+      "cta": "Buy international minutes"
+    }
+  },
+  "faqTitle": "Frequently asked questions (FAQs)",
+  "faqQuestions": [
+    "What are the annual price rises?",
+    "Can I bring over my existing numbers?"
+  ],
+  "footer": {
+    "monthly": "Monthly",
+    "oneOff": "One-off",
+    "vat": "VAT included",
+    "viewSummary": "View order summary"
+  },
+  "offer": {
+    "code": "ATTRIBUTEPROMO3",
+    "title": "ATTRIBUTEPROMO3",
+    "text": "ATTRIBUTEPROMO3:15 percent off",
+    "ends": "Offer ends 29 Nov 2026 at 6:30 pm",
+    "discount": 0.15,
+    "detail": "15% off packages"
+  },
+  "addOnsPage": {
+    "back": "Back",
+    "intro": "Discover our range of apps and business tools.",
+    "allTab": "All",
+    "groups": [
+      {
+        "name": "Business tools and training",
+        "products": [
+          "Webex Basic",
+          "Webex Standard"
+        ]
+      },
+      {
+        "name": "Improve customer service",
+        "products": [
+          "Call Analytics Pro",
+          "Call Recording Pro",
+          "CRM Integrator"
+        ]
+      }
+    ],
+    "cards": {
+      "Webex Standard": {
+        "tagline": "Upgrade for longer meetings and built-in AI.",
+        "footnote": "Webex is an app that allows you to take calls from anywhere, across multiple devices."
+      },
+      "Call Analytics Pro": {
+        "tagline": "Upgrade for live call analytics to inform business decisions.",
+        "footnote": null
+      },
+      "Call Recording Pro": {
+        "tagline": "Upgrade for built-in AI for insights with 7-year storage.",
+        "footnote": null
+      },
+      "CRM Integrator": {
+        "tagline": "Connect your CRM with Digital Voice to enrich customer interactions.",
+        "footnote": "A CRM system such as Salesforce keeps customer contact info and tracks leads all in one place."
+      }
+    },
+    "notAvailableEssential": "Not available for Essential users",
+    "perUserMonth": "a user / month (ex VAT)",
+    "viewOptions": "View options",
+    "faqQuestions": [
+      "How does Webex work alongside Digital Voice?",
+      "What happens if I already have a Webex license?"
+    ],
+    "next": "Next: Devices"
+  },
+  "header": {
+    "utility": [
+      "For the home",
+      "UK business",
+      "International business"
+    ],
+    "language": "English",
+    "nav": [
+      "Small and medium business",
+      "Corporate",
+      "Public sector",
+      "Help",
+      "About"
+    ]
+  },
+  "devicesPage": {
+    "title": "Choose devices",
+    "intro": "Explore our wide range of reliable devices that are compatible with Digital Voice for Business.",
+    "tabs": [
+      "Phones",
+      "Headsets",
+      "Peripherals"
+    ]
+  }
+}
