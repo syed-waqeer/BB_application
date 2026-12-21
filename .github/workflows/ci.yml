@@ -1,6 +1,6 @@
 # CI + Pipeline Doctor
 #
-# `server` and `frontend` are the normal checks for this repo (install, typecheck, build).
+# `server` and `frontend` are the normal checks for this repo (install, build, typecheck, logic tests).
 # If any job listed in `pipeline-doctor.needs` fails, Pipeline Doctor:
 #   1. fetches the failed job logs,
 #   2. asks AWS Bedrock for the root cause and a fix,
@@ -39,6 +39,11 @@ jobs:
         run: npm ci
       - name: Typecheck
         run: npm run typecheck
+      - name: Test               # pricing rules + API endpoints (server/test)
+        env:
+          DATA_DIR: ../bb_clj_screens/data   # journey data lives in the frontend folder
+          DB_FILE: ":memory:"
+        run: npx tsx --test test/*.test.ts
 
   frontend:
     name: frontend
@@ -59,6 +64,8 @@ jobs:
         run: npm run build
       - name: Typecheck
         run: npm run typecheck
+      - name: Test               # pricing, postcode and formatting logic (bb_clj_screens/test)
+        run: npx --yes tsx@4 --test test/*.test.ts
 
   pipeline-doctor:
     name: Pipeline Doctor
