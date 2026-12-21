@@ -1,0 +1,26 @@
+{
+  "storyKey": "SDLC-584",
+  "fixRunId": "fix_58df1e9627",
+  "verdict": "Fixed",
+  "summary": "",
+  "services": [
+    {
+      "id": "marketplace",
+      "name": "Marketplace",
+      "method": "POST",
+      "path": "/bt/marketplace/status-callback-service/v1/status/tmf622/{id}",
+      "action": "edit",
+      "language": "TypeScript",
+      "file": "server/src/bb/routes.ts"
+    },
+    {
+      "id": "salesmotion",
+      "name": "Salesmotion",
+      "method": "POST",
+      "path": "/services/apexrest/vlocity_cmt/v1/integrationprocedure/BT_GetCSADetails",
+      "action": "edit",
+      "language": "TypeScript",
+      "file": "server/src/bb/specs.ts"
+    }
+  ]
+}
