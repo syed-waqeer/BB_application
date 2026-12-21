@@ -18,7 +18,7 @@ function age(dob: string) {
   return now.getFullYear() - d.getFullYear() - (now < new Date(now.getFullYear(), d.getMonth(), d.getDate()) ? 1 : 0);
 }
 
-/** Screen 10: "Authorisation" (credit check), screenshots 13-14. Sole traders only. */
+/** Screen 10: "Authorisation" (credit check), screenshots 13-14. See needsCreditCheck for who gets it. */
 export function AuthorisationScreen() {
   const router = useRouter();
   const { checkout: c, setCheckout: set } = useOrder();
@@ -26,6 +26,7 @@ export function AuthorisationScreen() {
 
   const [busy, setBusy] = useState(false);
   const s = useOrder();
+  const role = c.businessType === "Sole trader" ? "owner" : "owner or director";
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,7 +47,9 @@ export function AuthorisationScreen() {
     try {
       if (activeJourney() === "bb") {
         const status = await bbClj.creditCheck(); // BB CLJ step 12 (TMF696, 202 + poll)
-        if (status === "rejected") return setErrors({ form: "Sorry, we can't continue with this order following the credit check." });
+        if (status === "rejected") return setErrors({ form: "Sorry, we can't continue with this order following the credit check. Your order has not been placed." });
+        if (status === "referred") return setErrors({ form: "Your credit check has been referred for a manual review, so we can't submit this order yet. Your order has not been placed." });
+        if (status !== "approved") return setErrors({ form: "We couldn't complete your credit check. Please try again." });
         return router.push(jp("/delivery"));
       }
       const home = c.homeMode === "new" ? c.homeAddress : c.businessAddress;
@@ -70,7 +73,7 @@ export function AuthorisationScreen() {
         <VerifiedBanner />
         <hr />
         <h2 className="section-h">Credit check</h2>
-        <p className="owner-note" data-testid="credit-check-note">As the owner of your business, ensure your details are correct as we&apos;ll use these to run a personal credit check to verify and protect your business against fraud. This may show up on your credit file and could impact your credit score. For more information on how we use your data, check our <a href="#">privacy policy</a>.</p>
+        <p className="owner-note" data-testid="credit-check-note">As the {role} of your business, ensure your details are correct as we&apos;ll use these to run a personal credit check to verify and protect your business against fraud. This may show up on your credit file and could impact your credit score. For more information on how we use your data, check our <a href="#">privacy policy</a>.</p>
         <TextField name="dob" label="Date of birth" type="date" value={c.dob} onChange={(v) => set({ dob: v })} error={errors.dob} autoComplete="bday" className="w-half" />
         <RadioGroup name="homeMode" legend="Home address" legendClass="section-h-sm" value={c.homeMode} onChange={(v) => set({ homeMode: v as "same" | "new" })} error={errors.homeMode} small
           options={[{ value: "same", label: "I live at my business address", detail: formatAddress(c.businessAddress) }, { value: "new", label: "Add a new home address" }]} />
@@ -80,7 +83,7 @@ export function AuthorisationScreen() {
         {/* ASSUMED: previous address needed when under 3 years */}
         {c.over3Years === "no" && <AddressFinder name="previous" label="Previous address postcode" value={c.previousAddress} onChange={(a) => set({ previousAddress: a })} error={errors["previous-postcode"]} />}
         <Checkbox name="creditConsent" className="consent-box" checked={c.creditConsent} onChange={(v) => set({ creditConsent: v })} error={errors.creditConsent}
-          label="As the owner I confirm my date of birth and address details are correct. I acknowledge that my details will be used for a credit check by an external agency." />
+          label={`As the ${role} I confirm my date of birth and address details are correct. I acknowledge that my details will be used for a credit check by an external agency.`} />
         {errors.form && <p className="error-banner" role="alert" data-testid="credit-check-error">{errors.form}</p>}
       </form>
       <WebexCard />

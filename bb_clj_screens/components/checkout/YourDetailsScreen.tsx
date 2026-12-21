@@ -11,7 +11,7 @@ import { AddressFinder } from "../AddressFinder";
 import { Checkbox, FieldError, RadioGroup, SelectField, TextField, focusFirstError, type Errors } from "../form";
 import { Tick, Info } from "../icons";
 import { DemoPrefillBar } from "../DemoPrefillBar";
-import { CheckoutShell, WebexCard } from "./CheckoutShell";
+import { CheckoutShell, WebexCard, needsCreditCheck } from "./CheckoutShell";
 
 const MARKETING = ["Email", "Phone", "Post", "SMS"];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -107,8 +107,8 @@ export function YourDetailsScreen() {
       // Captured: create_cart on leaving Your details. The API also takes "journey" + "basket" (server-side pricing).
       const st = useOrder.getState();
       if (activeJourney() === "bb") {
-        await bbClj.createOrder(); // BB CLJ steps 7, 9, 8, 10
-        return router.push(jp(c.businessType === "Sole trader" ? "/authorisation" : "/delivery"));
+        await bbClj.createOrder(); // BB CLJ steps 4, 5, 2 (basket), 7, 9, 8, 10
+        return router.push(jp("/authorisation"));
       }
       const res = await api<{ createCart: { id: string } }>("carts", { body: { journey: activeJourney(), basket: buildBasket(st), ...buildCreateCart(st) }, record: "create_cart" });
       s.set({ cartId: res.createCart.id });
@@ -120,7 +120,7 @@ export function YourDetailsScreen() {
   };
 
   // Screenshot 09 (no business type yet): "Next: Delivery & setup"; 11 (Sole trader): "Next: Authorisation"
-  const nextLabel = c.businessType === "Sole trader" ? "Next: Authorisation" : "Next: Delivery & setup";
+  const nextLabel = needsCreditCheck(c.businessType) ? "Next: Authorisation" : "Next: Delivery & setup";
 
   return (
     <CheckoutShell step="your-details" formId="details-form" nextLabel={nextLabel} backHref="/numbers" busy={busy}>
