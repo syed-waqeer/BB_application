@@ -1,6 +1,5 @@
 "use client";
-import * as bbClj from "@/lib/bbClj";
-import { activeJourney, assumed, config, jp } from "@/lib/journey";
+import { assumed, config, jp } from "@/lib/journey";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -50,8 +49,7 @@ export function NumbersScreen() {
   const users = totalUsers(s.packages);
   const img = (n: string) => withBase(imageFor(n)!);
 
-  const [busy, setBusy] = useState(false);
-  const next = async () => {
+  const next = () => {
     const e: Errors = {
       keepNumbers: s.keepNumbers ? undefined : "Please select an option",
       areaCode: areaCodes().includes(s.areaCode) ? undefined : "Please select an area code from the list",
@@ -60,12 +58,7 @@ export function NumbersScreen() {
     };
     setErrors(e);
     if (Object.values(e).some(Boolean)) return focusFirstError(e);
-    if (activeJourney() === "bb") {
-      // BB CLJ: go to checkout = create basket (4), add children (5), fetch discounts (2)
-      setBusy(true);
-      try { await bbClj.goToCheckout(); } catch (err) { setBusy(false); return setErrors({ form: (err as Error).message }); }
-      setBusy(false);
-    }
+    // BB CLJ: the basket (steps 4, 5, 2) is created on Your details, once a usable business address is chosen
     router.push(jp("/your-details"));
   };
 
@@ -143,7 +136,7 @@ export function NumbersScreen() {
           </form>
         </div>
       </main>
-      <StickyFooter nextLabel="Next: Your details" nextTestId="step-next-your-details" onNext={() => { if (!busy) void next(); }} />
+      <StickyFooter nextLabel="Next: Your details" nextTestId="step-next-your-details" onNext={next} />
       <button type="button" className="chat-launcher" aria-label="Chat with us" data-testid="chat-launcher"><Chat /></button>
     </>
   );
