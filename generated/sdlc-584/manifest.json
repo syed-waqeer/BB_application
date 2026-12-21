@@ -1,0 +1,17 @@
+{
+  "storyKey": "SDLC-584",
+  "fixRunId": "fix_3e215c9325",
+  "verdict": "Fixed",
+  "summary": "The service code has been replaced to include a valid function name, correct HTTP method and path, input validation, and a defined response example.",
+  "services": [
+    {
+      "id": "marketplace",
+      "name": "Marketplace",
+      "method": "POST",
+      "path": "/bt/marketplace/status-callback-service/v1/status/tmf622/{id}",
+      "action": "edit",
+      "language": "TypeScript",
+      "file": "server/src/bb/routes.ts"
+    }
+  ]
+}

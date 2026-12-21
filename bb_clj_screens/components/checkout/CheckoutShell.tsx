@@ -1,5 +1,5 @@
 "use client";
-import { config, copy, jp } from "@/lib/journey";
+import { activeJourney, config, copy, jp } from "@/lib/journey";
 import Link from "next/link";
 import { useState } from "react";
 import { gbp, slug } from "@/lib/format";
@@ -14,7 +14,13 @@ import { FieldError } from "../form";
 
 export type CheckoutStep = "your-details" | "authorisation" | "delivery" | "payment";
 
-/** Checkout step bar (screenshots 09-16). Authorisation only appears once Sole trader is chosen (09 vs 11). */
+/**
+ * Authorisation (credit check) step. Broadband: every business type, because the order can only be submitted
+ * after an approved credit check (SDLC-584 R4). Digital Voice: sole traders only (screenshots 09 vs 11).
+ */
+export const needsCreditCheck = (businessType: string) => activeJourney() === "bb" || businessType === "Sole trader";
+
+/** Checkout step bar (screenshots 09-16). */
 export function checkoutSteps(businessType: string): { key: string; step: Step }[] {
   const s = [
     { key: "numbers", step: { label: "Numbers" } },
@@ -23,8 +29,7 @@ export function checkoutSteps(businessType: string): { key: string; step: Step }
     { key: "delivery", step: { label: "Delivery & setup" } },
     { key: "payment", step: { label: "Payment" } },
   ];
-  // ASSUMED: only sole traders get the personal credit check step
-  return businessType === "Sole trader" ? s : s.filter((x) => x.key !== "authorisation");
+  return needsCreditCheck(businessType) ? s : s.filter((x) => x.key !== "authorisation");
 }
 
 function SecureHeader() {
