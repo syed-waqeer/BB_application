@@ -55,10 +55,10 @@ jobs:
           cache-dependency-path: bb_clj_screens/package-lock.json
       - name: Install
         run: npm ci
+      - name: Build            # also generates Next.js route types (e.g. LayoutProps) that tsc needs
+        run: npm run build
       - name: Typecheck
         run: npm run typecheck
-      - name: Build
-        run: npm run build
 
   pipeline-doctor:
     name: Pipeline Doctor
