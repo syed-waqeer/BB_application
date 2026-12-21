@@ -1,0 +1,108 @@
+# CI + Pipeline Doctor
+#
+# `server` and `frontend` are the normal checks for this repo (install, typecheck, build).
+# If any job listed in `pipeline-doctor.needs` fails, Pipeline Doctor:
+#   1. fetches the failed job logs,
+#   2. asks AWS Bedrock for the root cause and a fix,
+#   3. writes the report to the job summary and comments it on the open PR.
+#
+# Required secret   : AWS_ROLE_ARN      (IAM role GitHub assumes via OIDC, allowed bedrock:InvokeModel)
+# Required variable : BEDROCK_MODEL_ID  (model ID or inference profile ARN)
+# Optional variable : BEDROCK_REGION    (default ap-south-2)
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    name: server
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+
+  frontend:
+    name: frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bb_clj_screens
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: bb_clj_screens/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Build
+        run: npm run build
+
+  pipeline-doctor:
+    name: Pipeline Doctor
+    needs: [server, frontend]   # add every job you want analysed
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read             # read logs of the failed jobs
+      pull-requests: write      # comment the report on the PR
+      id-token: write           # OIDC login to AWS
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r .github/scripts/requirements.txt
+
+      - name: Configure AWS credentials
+        # Don't stop here if AWS isn't set up: the script then posts a report saying the AI is unavailable.
+        continue-on-error: true
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.BEDROCK_REGION || 'ap-south-2' }}
+
+      - name: Analyse failure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAILED_JOBS_INFO: ${{ toJSON(needs) }}
+          BEDROCK_REGION: ${{ vars.BEDROCK_REGION }}
+          BEDROCK_MODEL_ID: ${{ vars.BEDROCK_MODEL_ID }}
+        run: python3 .github/scripts/pipeline_doctor.py
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pipeline-doctor-report
+          path: failure_report.md
+          if-no-files-found: ignore
