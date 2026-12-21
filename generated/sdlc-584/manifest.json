@@ -11,7 +11,8 @@
       "path": "/bt/marketplace/status-callback-service/v1/status/tmf622/{id}",
       "action": "edit",
       "language": "TypeScript",
-      "file": "server/src/bb/routes.ts"
+      "file": "server/src/bb/routes.ts",
+      "handlerFile": "generated/sdlc-584/marketplace_handler.py"
     }
   ]
 }
