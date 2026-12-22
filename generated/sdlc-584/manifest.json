@@ -1,0 +1,17 @@
+{
+  "storyKey": "SDLC-584",
+  "fixRunId": "fix_e8cd68a93c",
+  "verdict": "Fixed",
+  "summary": "The function has been updated to include a proper name, validate inputs, and provide a structured response.",
+  "services": [
+    {
+      "id": "marketplace",
+      "name": "Marketplace",
+      "method": "POST",
+      "path": "/bt/marketplace/status-callback-service/v1/status/tmf622/{id}",
+      "action": "edit",
+      "language": "TypeScript",
+      "file": "server/src/bb/routes.ts"
+    }
+  ]
+}
