@@ -1,0 +1,17 @@
+{
+  "storyKey": "SDLC-584",
+  "fixRunId": "fix_d9d56fee8c",
+  "verdict": "Fixed",
+  "summary": "The function now includes request and response examples and handles additional invalid inputs.",
+  "services": [
+    {
+      "id": "marketplace",
+      "name": "Marketplace",
+      "method": "POST",
+      "path": "/bt/marketplace/status-callback-service/v1/status/tmf622/{id}",
+      "action": "edit",
+      "language": "TypeScript",
+      "file": "server/src/bb/routes.ts"
+    }
+  ]
+}
