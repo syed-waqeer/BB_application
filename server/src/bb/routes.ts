@@ -239,7 +239,9 @@ export function bbRouter(): Router {
   r.get("/common/geographicAddressManagement/v1/geographicAddress", h((req, res) => {
     const pc = String(req.query.postcode ?? req.query.postCode ?? "").toUpperCase().replace(/\s+/g, "");
     if (!/^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/.test(pc)) throw vlocityError(400, "INVALID_POSTCODE", "Please check the postcode and try again");
-    res.json(addresses.filter((a) => String(a.postcode).replace(/\s+/g, "") === pc).map((a) => ({ ...premisesFromAddress(a), address: a })));
+    const result = addresses.filter((a) => String(a.postcode).replace(/\s+/g, "") === pc).map((a) => ({ ...premisesFromAddress(a), address: a }));
+    if (!result.length) throw vlocityError(404, "NO_USABLE_ADDRESS", "No usable address is available for this postcode");
+    res.json(result);
   }));
   r.get("/bt-business/v65/vlocity-accounts/premises/:premisesId", h((req, res) => {
     const id = String(req.params.premisesId);
@@ -253,6 +255,11 @@ export function bbRouter(): Router {
   r.post("/bt-business/v3/vlocity-catalogs/catalogs/:catalogCode/basket", h((req, res) => {
     const catalogCode = catalogOr404(String(req.params.catalogCode));
     check("createBasket", req.body);
+    if (req.body.cartContextKey) {
+      const existing = basketOr404(req.body.cartContextKey);
+      return res.json(basketResponse(existing));
+    }
+    if (!req.body.addressId) throw vlocityError(400, "MISSING_ADDRESS", "Address must be confirmed before creating a basket (addressId required)");
     const c = byCode(req.body.offer);
     if (!c || c.kind !== "plan") throw vlocityError(404, "INVOKE-404", `Offer ${req.body.offer} is not an orderable offer in ${catalogCode}`);
     const key = hexKey(), root = hexKey();
@@ -295,8 +302,13 @@ export function bbRouter(): Router {
     if (!it) throw vlocityError(404, "INVOKE-404", `Line item ${body.lineItemKey} not found`);
     if (body.Quantity !== undefined) {
       const q = Number(body.Quantity);
-      if (!Number.isInteger(q) || q < 1 || q > 999) throw vlocityError(400, "INVALID_QUANTITY", "Quantity must be a whole number from 1 to 999");
-      it.quantity = q;
+      if (!Number.isInteger(q) || q < 0 || q > 999) throw vlocityError(400, "INVALID_QUANTITY", "Quantity must be a whole number from 0 to 999");
+      if (q === 0) {
+        if (!it.parentLineItemKey) throw vlocityError(400, "CANNOT_DELETE_ROOT", "The root offer can't be removed from basket");
+        b.items = b.items.filter((i) => i.id !== it.id && i.parentLineItemKey !== it.lineItemKey);
+      } else {
+        it.quantity = q;
+      }
     }
     for (const cat of body.attributeCategories?.records ?? [])
       for (const a of cat.productAttributes?.records ?? []) if (a.code) it.attributes[a.code] = String(a.userValues ?? a.value ?? "");
@@ -344,7 +356,14 @@ export function bbRouter(): Router {
     const isBusiness = body.RecordTypeId === "0123L0000008nyRQAQ";
     // Business (root) accounts have no parent yet: ASSUMED; Billing/Service accounts validated against the spec
     if (!isBusiness) check("createAccount", body);
-    else if (!body.Name) throw sfError(400, "REQUIRED_FIELD_MISSING", "Required fields are missing: [Name]", ["Name"]);
+    else {
+      const missingFields = [];
+      if (!body.Name) missingFields.push("Name");
+      if (!body.BillingStreet) missingFields.push("BillingStreet");
+      if (!body.BillingCity) missingFields.push("BillingCity");
+      if (!body.BillingPostalCode) missingFields.push("BillingPostalCode");
+      if (missingFields.length) throw sfError(400, "REQUIRED_FIELD_MISSING", `Required fields are missing: [${missingFields.join(", ")}]`, missingFields);
+    }
     if (!RECORD_TYPES.some((t) => t.Id === body.RecordTypeId)) throw sfError(400, "INVALID_CROSS_REFERENCE_KEY", "Record Type ID: this ID value isn't valid for the user", ["RecordTypeId"]);
     if (!isBusiness && !store.get<Account>("account", body.ParentId)) throw sfError(400, "INVALID_CROSS_REFERENCE_KEY", `Parent account ${body.ParentId} not found`, ["ParentId"]);
     if (body.vlocity_cmt__PremisesId__c && !store.get("premises", body.vlocity_cmt__PremisesId__c)) throw sfError(400, "INVALID_CROSS_REFERENCE_KEY", "Premises not found", ["vlocity_cmt__PremisesId__c"]);
@@ -380,11 +399,17 @@ export function bbRouter(): Router {
     const b = basketOr404(req.body.cartContextKey);
     catalogOr404(req.body.catalogCode);
     if (!store.get<Account>("account", req.body.accountId)) throw vlocityError(404, "INVOKE-404", `Account ${req.body.accountId} not found`);
+    const existing = store.list<Order>("order", (o) => o.cartContextKey === b.cartContextKey);
+    if (existing.length > 0) {
+      const o = existing[0];
+      return res.json({ actions: { cartItems: { rest: { params: {}, method: "GET", link: `/bt-business/v2/cpq-vlocity-carts/${o.orderId}/items` }, remote: { params: {} }, client: { records: [], params: {} } } }, orderNumber: o.orderNumber, orderId: o.orderId, errorCode: "INVOKE-200", error: "OK" });
+    }
+    if (req.body.customerServiceAccountId && !store.get<Account>("account", req.body.customerServiceAccountId)) throw vlocityError(404, "INVOKE-404", `Customer Service Account ${req.body.customerServiceAccountId} not found`);
     const orderId = sfId("801");
     const o: Order = refreshOrder({
       orderId, orderNumber: nextOrderNumber(), accountId: req.body.accountId, catalogCode: b.catalogCode, cartContextKey: b.cartContextKey, status: "Draft",
       items: b.items.map((i) => ({ ...i, adjustments: [], effectiveRecurringCharge: 0, effectiveOneTimeCharge: 0 })),
-      customerServiceAccountId: null, riskAssessmentId: null, premisesId: null, siteAccountId: null, contractIds: [], tmf: null, createdAt: now(),
+      customerServiceAccountId: req.body.customerServiceAccountId ?? null, riskAssessmentId: null, premisesId: null, siteAccountId: null, contractIds: [], tmf: null, createdAt: now(),
     });
     store.put("order", orderId, o);
     res.json({
@@ -454,8 +479,12 @@ export function bbRouter(): Router {
     if (!req.body.VersionData) throw sfError(400, "REQUIRED_FIELD_MISSING", "Required fields are missing: [VersionData]", ["VersionData"]);
     const id = sfId("068");
     store.put("contentVersion", id, { id, Title: req.body.Title, PathOnClient: req.body.PathOnClient, FirstPublishLocationId: req.body.FirstPublishLocationId, size: String(req.body.VersionData).length, createdAt: now() });
-    const o = req.body.FirstPublishLocationId && store.get<Order>("order", req.body.FirstPublishLocationId);
-    if (o) { o.contractIds.push(id); store.put("order", o.orderId, o); }
+    if (req.body.FirstPublishLocationId) {
+      const o = store.get<Order>("order", req.body.FirstPublishLocationId);
+      if (!o) throw sfError(400, "INVALID_CROSS_REFERENCE_KEY", "Order not found", ["FirstPublishLocationId"]);
+      o.contractIds.push(id);
+      store.put("order", o.orderId, o);
+    }
     res.json({ id, success: true, errors: [] });
   }));
 
@@ -495,11 +524,14 @@ export function bbRouter(): Router {
     const o = orderOr404(String(req.params.id));
     const body = req.body ?? {};
     if (o.tmf && o.tmf.state !== "pending") throw new SimError(409, { code: "409", reason: "Conflict", message: `Order ${o.orderId} is already ${o.tmf.state}` });
-    const problems = [!o.customerServiceAccountId && "customer service account (step 8)", !o.riskAssessmentId && "credit check (step 12)", !o.contractIds.length && "contract (step 11)"].filter(Boolean);
+    const problems = [!o.customerServiceAccountId && "customer service account (step 8)", !o.riskAssessmentId && "credit check (step 12)", !o.contractIds.length && "contract (step 11)", !o.premisesId && "premises (step 13)", !o.siteAccountId && "site account (step 13)", !body.termsAndConditionsAccepted && "Terms and Conditions acceptance"].filter(Boolean);
     if (problems.length) throw new SimError(422, { code: "422", reason: "Unprocessable", message: `Order is missing: ${problems.join(", ")}` });
     const risk = store.get<Risk>("risk", o.riskAssessmentId!);
-    if (risk && riskView(risk).state === "done" && riskView(risk).riskAssessmentResult?.status === "rejected")
-      throw new SimError(422, { code: "422", reason: "Unprocessable", message: "Credit check rejected: the order can't be submitted" });
+    if (risk && riskView(risk).state === "done") {
+      const result = riskView(risk).riskAssessmentResult?.status;
+      if (result === "rejected" || result === "referred")
+        throw new SimError(422, { code: "422", reason: "Unprocessable", message: `Credit check ${result}: the order can't be submitted` });
+    }
     const when = body.requestedCompletionDate ?? body.requestedStartDate;
     if (when && Date.parse(when) < Date.now() - 864e5) throw new SimError(400, { code: "400", reason: "Bad request", message: "requestedCompletionDate can't be in the past" });
     o.tmf = { state: "acknowledged", requestedCompletionDate: body.requestedCompletionDate, requestedStartDate: body.requestedStartDate, orderDate: now(), patch: body };
