@@ -3,9 +3,9 @@
  * BB Customer Led Journey client: calls the JV integration steps (Apigee paths, spec payloads) in journey order.
  * Used by the broadband (bb) screens only; Digital Voice keeps the /api/v1 simulator endpoints.
  *
- *   Numbers -> Next        : 4 create basket, 5 add children/quantities, 2 discounts            (go to checkout)
- *   Your details -> Next   : 7 record types + business/billing accounts, 9 order from basket, 8 CSA, 10.1/10.2 discounts
- *   Authorisation -> Next  : 12 credit check (202 + poll)
+ *   Your details -> Next   : 4 create basket, 5 add children/quantities, 2 discounts            (go to checkout, once a business address is chosen)
+ *                            7 record types + business/billing accounts, 9 order from basket, 8 CSA, 10.1/10.2 discounts
+ *   Authorisation -> Next  : 12 credit check (202 + poll); only an approved result continues
  *   Delivery -> Next       : 13.1 CSA, 13.3 premises, 13.2 site account
  *   Payment                : 6 document (pre-contract summary / contract), 11 store contract, 14 submit (TMF622 PATCH)
  *   Confirmation           : 14 GET order + 15 status events
@@ -21,7 +21,7 @@ const API_KEY = process.env.NEXT_PUBLIC_API_KEY;
 
 /** Integration state kept with the order (persisted in the bb store). */
 export interface BbClj {
-  cartContextKey?: string; bundleContextKey?: string; rootLineItemKey?: string; rootHierarchyPath?: string;
+  cartContextKey?: string; basketKey?: string; bundleContextKey?: string; rootLineItemKey?: string; rootHierarchyPath?: string;
   discountPercent?: number; businessAccountId?: string; billingAccountId?: string; orderId?: string; orderNumber?: string;
   csaId?: string; riskId?: string; riskStatus?: string; premisesId?: string; siteAccountId?: string; contractId?: string;
 }
@@ -55,6 +55,8 @@ const save = (patch: Partial<BbClj>) => get().set({ integration: { ...get().inte
 const code = (name: string) => findProduct(name)?.productCode;
 const planCodes = (): Record<string, string> => Object.fromEntries(catalogue.plans.map((p) => [p.type, p.productCode]));
 const planCode = (_s: OrderState, t: string) => planCodes()[t];
+/** What the Vlocity basket was built from; a different value means the UI basket changed since. */
+const basketKey = (s: OrderState) => JSON.stringify([s.packages, s.addOns, s.devices]);
 
 /** Go to checkout: build the Vlocity basket from the UI basket (steps 4, 5) and fetch available discounts (2). */
 export async function goToCheckout() {
@@ -84,13 +86,17 @@ export async function goToCheckout() {
     cart: { cartId: key, items: basket.records.map((r) => ({ productName: r.productName, productCode: r.productCode, itemId: r.id, quantity: r.quantity, action: "Add", productPrice: [{ unit: "GBP", value: r.recurringCharge, productChargeType: "Recurring" }] })) },
     journeyType: "ACQUISITION", installationPostCode: s.checkout.businessAddress?.postcode ?? "", channel: "Online",
   });
-  save({ cartContextKey: key, bundleContextKey: p.bundleContextKey, rootLineItemKey: p.parentLineItemKey, rootHierarchyPath: p.parentHierarchyPath, discountPercent: d.actions.recurringDiscounts[0]?.discount[0]?.amount[0]?.value });
+  save({ cartContextKey: key, basketKey: basketKey(s), bundleContextKey: p.bundleContextKey, rootLineItemKey: p.parentLineItemKey, rootHierarchyPath: p.parentHierarchyPath, discountPercent: d.actions.recurringDiscounts[0]?.discount[0]?.amount[0]?.value });
 }
 
-/** Your details: customer accounts (7), order from basket (9), CSA (8), discount adjustments (10.1) and items (10.2). */
+/**
+ * Your details: basket (4, 5, 2) if none yet or the UI basket changed, customer accounts (7), order from basket (9),
+ * CSA (8), discount adjustments (10.1) and items (10.2). The same basket always yields the same order.
+ */
 export async function createOrder() {
   const s = get(), c = s.checkout, st = clj();
-  if (!st.cartContextKey) await goToCheckout();
+  if (!c.businessAddress) throw new ApiError("Please enter your business postcode and select an address", 400);
+  if (!st.cartContextKey || st.basketKey !== basketKey(s)) await goToCheckout();
   const types = await jv<{ records: { Id: string; Name: string }[] }>("7", "GET", "/bt-business/v65/vlocity-accounts/record-types");
   const rt = (n: string) => types.records.find((t) => t.Name === n)!.Id;
   const business = await jv<{ id: string }>("7", "POST", "/bt-business/v65/vlocity-accounts", { Name: c.tradingName, RecordTypeId: rt("Business") });
@@ -103,16 +109,22 @@ export async function createOrder() {
   const [csa] = await jv<{ customerServiceAccountId: string }[]>("8", "POST", "/external/salesforce/v1/customerServiceAccount", { orderId: order.orderId });
   // 10.1: apply the offer as a pricing adjustment on each plan line when the customer entered the offer code
   if (s.offerCode && clj().discountPercent) {
-    type Items = { records: { Id: { value: string }; Product2: { ProductCode: string } }[] };
+    type Items = { records: { Id: { value: string }; Product2: { ProductCode: string }; adjustments?: { DetailType: string }[] }[] };
     const items = await jv<Items>("10.2", "GET", `/bt-business/v2/cpq-vlocity-carts/${order.orderId}/items`);
     const plans = new Set(Object.values(planCodes()));
-    for (const it of items.records.filter((r) => plans.has(r.Product2.ProductCode)))
+    const discounted = (r: Items["records"][number]) => !!r.adjustments?.some((a) => a.DetailType === "DISCOUNT");
+    for (const it of items.records.filter((r) => plans.has(r.Product2.ProductCode) && !discounted(r)))
       await jv("10.1", "PUT", `/bt-business/v2/cpq-vlocity-carts/${order.orderId}/items/${it.Id.value}/pricing`, {
         adjustments: [{ AdjustmentValue: String(-clj().discountPercent!), AdjustmentMethod: "Percent", DetailType: "DISCOUNT", PricingVariableCode: "REC_MNTH_STD_PRC", Field: "vlocity_cmt__RecurringCharge__c" }],
       });
   }
   await jv("10.2", "GET", `/bt-business/v2/cpq-vlocity-carts/${order.orderId}/items`);
-  save({ businessAccountId: business.id, billingAccountId: billing.id, orderId: order.orderId, orderNumber: order.orderNumber, csaId: csa.customerServiceAccountId });
+  // The same basket returns the same order, which stays with the accounts it was created for
+  if (order.orderId === st.orderId) save({ csaId: csa.customerServiceAccountId });
+  else save({
+    businessAccountId: business.id, billingAccountId: billing.id, orderId: order.orderId, orderNumber: order.orderNumber, csaId: csa.customerServiceAccountId,
+    riskId: undefined, riskStatus: undefined, premisesId: undefined, siteAccountId: undefined, contractId: undefined,
+  });
   get().set({ cartId: order.orderId });
 }
 
@@ -160,20 +172,46 @@ export async function generateDocument(documentType: "Pre-contract summary" | "C
   return r.envelopes[0].masterChannel;
 }
 
-/** Payment -> Confirm: contract document (6), store it (11), submit order (14). Returns the UI's order result. */
+const CREDIT_STOP: Record<string, string> = {
+  referred: "Your credit check was referred for a manual review, so this order can't be submitted yet. Your order has not been placed.",
+  rejected: "Sorry, we can't continue with this order following the credit check. Your order has not been placed.",
+};
+
+/**
+ * Payment -> Confirm: contract document (6), store it (11), submit order (14). Returns the UI's order result.
+ * Submits once: an order already submitted returns its existing result instead of a second submission.
+ */
 export async function submitOrder() {
   const c = get().checkout, st = clj();
+  if (st.riskStatus !== "approved")
+    throw new ApiError(CREDIT_STOP[st.riskStatus ?? ""] ?? "Please complete the credit check on the Authorisation step before submitting your order.", 422);
+  if (!st.siteAccountId) throw new ApiError("Please complete Delivery & setup before submitting your order.", 422);
+  if (st.contractId) return submittedOrder(st);
   const doc = await generateDocument("Contract");
   const cv = await jv<{ id: string }>("11", "POST", "/external/salesforce/v64.0/contentVersion", {
     Title: `Contract ${st.orderNumber}`, PathOnClient: doc.documentName, ContentLocation: "S", FirstPublishLocationId: st.orderId, VersionData: doc.data,
   });
   const when = `${c.startDate}T06:30:00Z`;
-  const o = await jv<{ id: string; state: string }>("14", "PATCH", `/tmf/productordermanagement/v5/productOrder/${st.orderId}`, {
-    "@type": "ProductOrder", requestedCompletionDate: when, requestedStartDate: when,
-    billingAccount: { id: st.billingAccountId, "@type": "BillingAccountRef" },
-    note: [{ text: c.signatory === "multiple" ? "Multiple signatories" : "Sole signatory", "@type": "Note" }],
-  });
+  let o: { id: string; state: string };
+  try {
+    o = await jv<{ id: string; state: string }>("14", "PATCH", `/tmf/productordermanagement/v5/productOrder/${st.orderId}`, {
+      "@type": "ProductOrder", requestedCompletionDate: when, requestedStartDate: when,
+      billingAccount: { id: st.billingAccountId, "@type": "BillingAccountRef" },
+      note: [{ text: c.signatory === "multiple" ? "Multiple signatories" : "Sole signatory", "@type": "Note" }],
+    });
+  } catch (err) {
+    if (!(err instanceof ApiError)) throw err;
+    if (err.status === 409) { save({ contractId: cv.id }); return submittedOrder(st); }
+    const reason = (err.details as { message?: string } | undefined)?.message;
+    if (err.status === 422) throw new ApiError(`We couldn't submit your order${reason ? `: ${reason}` : ""}. Your order has not been placed.`, 422, err.code, err.details);
+    throw err;
+  }
   save({ contractId: cv.id });
+  return { orderId: o.id, orderStatus: o.state.toUpperCase(), orderReferenceNumber: st.orderNumber ?? o.id };
+}
+
+async function submittedOrder(st: BbClj) {
+  const o = await jv<{ id: string; state: string }>("14", "GET", `/tmf/productordermanagement/v5/productOrder/${st.orderId}`);
   return { orderId: o.id, orderStatus: o.state.toUpperCase(), orderReferenceNumber: st.orderNumber ?? o.id };
 }
 
