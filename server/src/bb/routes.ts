@@ -142,6 +142,23 @@ function tmfOrder(o: Order) {
   };
 }
 
+// ---------- order gates ----------
+/** Site (13.2) and premises (13.3) recorded on the business's order that is not yet submitted. */
+function linkSite(businessAccountId: string, siteAccountId: string, premisesId: string) {
+  const open = store.list<Order>("order", (o) => !o.tmf && store.get<Account>("account", o.accountId)?.ParentId === businessAccountId);
+  for (const o of open) { o.siteAccountId = siteAccountId; o.premisesId = premisesId; store.put("order", o.orderId, o); }
+}
+/** Submit needs an approved credit result; every other outcome holds the order. */
+const CREDIT_HOLD: Record<string, string> = {
+  pending: "Credit check is still in progress: the order can't be submitted yet",
+  referred: "Credit check referred: the order can't be submitted until the referral is approved",
+  rejected: "Credit check rejected: the order can't be submitted",
+};
+const cartCreated = (o: Order) => ({
+  actions: { cartItems: { rest: { params: {}, method: "GET", link: `/bt-business/v2/cpq-vlocity-carts/${o.orderId}/items` }, remote: { params: {} }, client: { records: [], params: {} } } },
+  orderNumber: o.orderNumber, orderId: o.orderId, errorCode: "INVOKE-200", error: "OK",
+});
+
 // ---------- step 15: notifications ----------
 /** SCS receives Vlocity events and forwards them to the marketplace callback (CALLBACK_URL), and stores them. */
 async function publishEvent(order: Order, eventType = "ProductOrderStateChangeEvent") {
@@ -350,6 +367,7 @@ export function bbRouter(): Router {
     if (body.vlocity_cmt__PremisesId__c && !store.get("premises", body.vlocity_cmt__PremisesId__c)) throw sfError(400, "INVALID_CROSS_REFERENCE_KEY", "Premises not found", ["vlocity_cmt__PremisesId__c"]);
     const id = sfId("001");
     store.put<Account>("account", id, { id, ...body, ParentId: body.ParentId || null, RootAccountId: body.vlocity_cmt__RootAccountId__c || id, createdAt: now() });
+    if (body.RecordTypeId === "0123L0000008nyPQAQ" && body.vlocity_cmt__PremisesId__c) linkSite(body.ParentId, id, body.vlocity_cmt__PremisesId__c);
     res.status(201).json({ id, success: true, errors: [] });
   }));
   r.post("/bt-business/v65/vlocity-accounts/contact-relations", h((req, res) => {
@@ -380,6 +398,8 @@ export function bbRouter(): Router {
     const b = basketOr404(req.body.cartContextKey);
     catalogOr404(req.body.catalogCode);
     if (!store.get<Account>("account", req.body.accountId)) throw vlocityError(404, "INVOKE-404", `Account ${req.body.accountId} not found`);
+    const consumed = store.list<Order>("order", (x) => x.cartContextKey === b.cartContextKey)[0];
+    if (consumed) return res.json(cartCreated(consumed));
     const orderId = sfId("801");
     const o: Order = refreshOrder({
       orderId, orderNumber: nextOrderNumber(), accountId: req.body.accountId, catalogCode: b.catalogCode, cartContextKey: b.cartContextKey, status: "Draft",
@@ -387,10 +407,7 @@ export function bbRouter(): Router {
       customerServiceAccountId: null, riskAssessmentId: null, premisesId: null, siteAccountId: null, contractIds: [], tmf: null, createdAt: now(),
     });
     store.put("order", orderId, o);
-    res.json({
-      actions: { cartItems: { rest: { params: {}, method: "GET", link: `/bt-business/v2/cpq-vlocity-carts/${orderId}/items` }, remote: { params: {} }, client: { records: [], params: {} } } },
-      orderNumber: o.orderNumber, orderId, errorCode: "INVOKE-200", error: "OK",
-    });
+    res.json(cartCreated(o));
   }));
 
   // 10 CPQ cart: summary, items, update items, pricing adjustments, delete item
@@ -495,11 +512,12 @@ export function bbRouter(): Router {
     const o = orderOr404(String(req.params.id));
     const body = req.body ?? {};
     if (o.tmf && o.tmf.state !== "pending") throw new SimError(409, { code: "409", reason: "Conflict", message: `Order ${o.orderId} is already ${o.tmf.state}` });
-    const problems = [!o.customerServiceAccountId && "customer service account (step 8)", !o.riskAssessmentId && "credit check (step 12)", !o.contractIds.length && "contract (step 11)"].filter(Boolean);
+    const problems = [!o.customerServiceAccountId && "customer service account (step 8)", !o.riskAssessmentId && "credit check (step 12)", !o.contractIds.length && "contract (step 11)", !o.siteAccountId && "site and premises (step 13)"].filter(Boolean);
     if (problems.length) throw new SimError(422, { code: "422", reason: "Unprocessable", message: `Order is missing: ${problems.join(", ")}` });
     const risk = store.get<Risk>("risk", o.riskAssessmentId!);
-    if (risk && riskView(risk).state === "done" && riskView(risk).riskAssessmentResult?.status === "rejected")
-      throw new SimError(422, { code: "422", reason: "Unprocessable", message: "Credit check rejected: the order can't be submitted" });
+    const credit = risk ? riskView(risk) : undefined;
+    const outcome = credit?.state === "done" ? credit.riskAssessmentResult?.status ?? "pending" : "pending";
+    if (outcome !== "approved") throw new SimError(422, { code: "422", reason: "Unprocessable", message: CREDIT_HOLD[outcome] ?? CREDIT_HOLD.pending });
     const when = body.requestedCompletionDate ?? body.requestedStartDate;
     if (when && Date.parse(when) < Date.now() - 864e5) throw new SimError(400, { code: "400", reason: "Bad request", message: "requestedCompletionDate can't be in the past" });
     o.tmf = { state: "acknowledged", requestedCompletionDate: body.requestedCompletionDate, requestedStartDate: body.requestedStartDate, orderDate: now(), patch: body };
