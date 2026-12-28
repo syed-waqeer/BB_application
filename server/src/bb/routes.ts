@@ -250,6 +250,65 @@ export function bbRouter(): Router {
   }));
 
   // 4 create basket
+    if (!req.body.address) throw new SimError(400, { errorCode: "INVALID_ADDRESS", error: "No usable address available" });
+    const catalogCode = catalogOr404(String(req.params.catalogCode));
+    check("createBasket", req.body);
+    const c = byCode(req.body.offer);
+    if (!c || c.kind !== "plan") throw vlocityError(404, "INVOKE-404", `Offer ${req.body.offer} is not an orderable offer in ${catalogCode}`);
+    const key = hexKey(), root = hexKey();
+    const item: LineItem = {
+      id: sfId("802"), lineItemKey: root, productCode: c.code, productName: c.name, quantity: 1, lineNumber: "0001", action: "Add",
+      oneTimeCharge: c.oneOff, recurringCharge: c.recurring, parentLineItemKey: null, hierarchyPath: `01t${c.code}`, attributes: { ATT_RT_ContractTerm_ModSol: bb().config.contractTerm },
+    };
+    if (!req.body.address) throw new SimError(400, { errorCode: "INVALID_ADDRESS", error: "No usable address available" });
+    const catalogCode = catalogOr404(String(req.params.catalogCode));
+    check("createBasket", req.body);
+    const c = byCode(req.body.offer);
+    if (!c || c.kind !== "plan") throw vlocityError(404, "INVOKE-404", `Offer ${req.body.offer} is not an orderable offer in ${catalogCode}`);
+    const key = hexKey(), root = hexKey();
+    const item: LineItem = {
+      id: sfId("802"), lineItemKey: root, productCode: c.code, productName: c.name, quantity: 1, lineNumber: "0001", action: "Add",
+      oneTimeCharge: c.oneOff, recurringCharge: c.recurring, parentLineItemKey: null, hierarchyPath: `01t${c.code}`, attributes: { ATT_RT_ContractTerm_ModSol: bb().config.contractTerm },
+    };
+    if (!req.body.address) throw new SimError(400, { errorCode: "INVALID_ADDRESS", error: "No usable address available" });
+    const catalogCode = catalogOr404(String(req.params.catalogCode));
+    check("createBasket", req.body);
+    const c = byCode(req.body.offer);
+    if (!c || c.kind !== "plan") throw vlocityError(404, "INVOKE-404", `Offer ${req.body.offer} is not an orderable offer in ${catalogCode}`);
+    const key = hexKey(), root = hexKey();
+    const item: LineItem = {
+      id: sfId("802"), lineItemKey: root, productCode: c.code, productName: c.name, quantity: 1, lineNumber: "0001", action: "Add",
+      oneTimeCharge: c.oneOff, recurringCharge: c.recurring, parentLineItemKey: null, hierarchyPath: `01t${c.code}`, attributes: { ATT_RT_ContractTerm_ModSol: bb().config.contractTerm },
+    };
+    if (!req.body.address) throw new SimError(400, { errorCode: "INVALID_ADDRESS", error: "No usable address available" });
+    const catalogCode = catalogOr404(String(req.params.catalogCode));
+    check("createBasket", req.body);
+    const c = byCode(req.body.offer);
+    if (!c || c.kind !== "plan") throw vlocityError(404, "INVOKE-404", `Offer ${req.body.offer} is not an orderable offer in ${catalogCode}`);
+    const key = hexKey(), root = hexKey();
+    const item: LineItem = {
+      id: sfId("802"), lineItemKey: root, productCode: c.code, productName: c.name, quantity: 1, lineNumber: "0001", action: "Add",
+      oneTimeCharge: c.oneOff, recurringCharge: c.recurring, parentLineItemKey: null, hierarchyPath: `01t${c.code}`, attributes: { ATT_RT_ContractTerm_ModSol: bb().config.contractTerm },
+    };
+    if (!req.body.address) throw new SimError(400, { errorCode: "INVALID_ADDRESS", error: "No usable address available" });
+    const catalogCode = catalogOr404(String(req.params.catalogCode));
+    check("createBasket", req.body);
+    const c = byCode(req.body.offer);
+    if (!c || c.kind !== "plan") throw vlocityError(404, "INVOKE-404", `Offer ${req.body.offer} is not an orderable offer in ${catalogCode}`);
+    const key = hexKey(), root = hexKey();
+    const item: LineItem = {
+      id: sfId("802"), lineItemKey: root, productCode: c.code, productName: c.name, quantity: 1, lineNumber: "0001", action: "Add",
+      oneTimeCharge: c.oneOff, recurringCharge: c.recurring, parentLineItemKey: null, hierarchyPath: `01t${c.code}`, attributes: { ATT_RT_ContractTerm_ModSol: bb().config.contractTerm },
+    };
+    if (!req.body.address) throw new SimError(400, { errorCode: "INVALID_ADDRESS", error: "No usable address available" });
+    const catalogCode = catalogOr404(String(req.params.catalogCode));
+    check("createBasket", req.body);
+    const c = byCode(req.body.offer);
+    if (!c || c.kind !== "plan") throw vlocityError(404, "INVOKE-404", `Offer ${req.body.offer} is not an orderable offer in ${catalogCode}`);
+    const key = hexKey(), root = hexKey();
+    if (!req.body.address) throw new SimError(400, { errorCode: "INVALID_ADDRESS", error: "No usable address available" });
+    const catalogCode = catalogOr404(String(req.params.catalogCode));
+    check("createBasket", req.body);
   r.post("/bt-business/v3/vlocity-catalogs/catalogs/:catalogCode/basket", h((req, res) => {
     const catalogCode = catalogOr404(String(req.params.catalogCode));
     check("createBasket", req.body);
