@@ -17,7 +17,7 @@ import { AddressFinder } from "../AddressFinder";
 import { Checkbox, FieldError, RadioGroup, focusFirstError, type Errors } from "../form";
 import { Info } from "../icons";
 import { DemoPrefillBar } from "../DemoPrefillBar";
-import { CheckoutShell } from "./CheckoutShell";
+import { CheckoutShell, needsCreditCheck } from "./CheckoutShell";
 
 interface Slot { validFor: { startDateTime: string; endDateTime: string }; attributes: { name: string; value: string }[] }
 const slotId = (s: Slot) => s.attributes.find((a) => a.name === "slotId")?.value ?? s.validFor.startDateTime;
@@ -111,7 +111,7 @@ export function DeliveryScreen() {
 
   return (
     <CheckoutShell step="delivery" formId="delivery-form" nextLabel="Next: Payment" busy={busy}
-      backHref={c.businessType === "Sole trader" ? "/authorisation" : "/your-details"}>
+      backHref={needsCreditCheck(c.businessType) ? "/authorisation" : "/your-details"}>
       <form id="delivery-form" className="checkout-card" onSubmit={submit} noValidate aria-labelledby="delivery-title">
         <h1 id="delivery-title" className="checkout-title">Delivery and setup</h1>
         <DemoPrefillBar onFill={prefill} />
