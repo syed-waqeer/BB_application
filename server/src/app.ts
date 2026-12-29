@@ -112,7 +112,7 @@ const ageOn = (dob: string, at = new Date()) => {
 // ---------- app ----------
 export function createApp() {
   const app = express();
-  app.use(cors());
+  app.use(cors({ origin: ["http://localhost:3110", "http://127.0.0.1:3110"] }));
   app.use(express.json({ limit: "1mb" }));
 
   const spec = YAML.parse(fs.readFileSync(path.join(import.meta.dirname, "openapi.yaml"), "utf-8"));
