@@ -1,5 +1,5 @@
 "use client";
-import { assumed, copy, jp } from "@/lib/journey";
+import { activeJourney, assumed, copy, jp } from "@/lib/journey";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useHydrated, useOrder } from "@/lib/store";
@@ -47,6 +47,13 @@ export function PackagesScreen() {
         <div className="container">
           <h1 className="page-title">{p.title}</h1>
           <p className="page-intro">{p.intro}</p>
+          {/* SDLC-584 R1: the available discount is shown with the catalogue, before checkout */}
+          {activeJourney() === "bb" && (
+            <div className="offer-card offer-banner" data-testid="packages-offer">
+              <h3><Gift size={16} /> Available discount: {copy.offer.title}</h3>
+              <p>{copy.offer.text}. Enter code <strong>{copy.offer.code}</strong> at checkout to apply it.</p>
+            </div>
+          )}
 
           <div className="toolbar">
             <button type="button" className="chip-btn" onClick={() => setEditingSize(true)}
