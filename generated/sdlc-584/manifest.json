@@ -1,0 +1,17 @@
+{
+  "storyKey": "SDLC-584",
+  "fixRunId": "fix_d5a5805379",
+  "verdict": "Fixed",
+  "summary": "The service code has been updated to handle missing or invalid input, and includes proper request and response examples.",
+  "services": [
+    {
+      "id": "marketplace",
+      "name": "Marketplace",
+      "method": "POST",
+      "path": "/bt/marketplace/status-callback-service/v1/status/tmf622/{id}",
+      "action": "edit",
+      "language": "TypeScript",
+      "file": "server/src/bb/routes.ts"
+    }
+  ]
+}
